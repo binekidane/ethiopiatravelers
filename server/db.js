@@ -38,6 +38,14 @@ if (!fs.existsSync(dbPath) && fs.existsSync(path.join(starterDir, 'ethiopiatrave
   console.log('Copied the starter database and photos from server/starter-data.');
 }
 
+// Admin → Backup → "Replace the database" leaves the uploaded file at <DB_PATH>.restore
+// and restarts the server; it is swapped in here, before the database is opened.
+if (fs.existsSync(dbPath + '.restore')) {
+  for (const extra of ['-wal', '-shm']) { try { fs.unlinkSync(dbPath + extra); } catch (e) { /* not there */ } }
+  fs.renameSync(dbPath + '.restore', dbPath);
+  console.log('Restored the database from an uploaded backup.');
+}
+
 const db = new DatabaseSync(dbPath);
 db.exec('PRAGMA journal_mode = WAL');
 db.exec('PRAGMA foreign_keys = ON');

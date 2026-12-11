@@ -48,6 +48,7 @@ const pagesRoutes = require('./routes/pages');
 const ordersRoutes = require('./routes/orders');
 const bookingsRoutes = require('./routes/bookings');
 const requestsRoutes = require('./routes/requests');
+const backupRoutes = require('./routes/backup');
 
 const path = require('path');
 const fs = require('fs');
@@ -146,6 +147,7 @@ app.use('/api/merchant', ordersRoutes.merchantRouter);
 app.use('/api/admin', pagesRoutes.adminRouter);
 app.use('/api/admin', requestsRoutes.adminRouter);
 app.use('/api/requests', requestsRoutes.router);
+app.use('/api/admin', backupRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/merchant', merchantRoutes);
 app.use('/api/settings', settingsRoutes);
