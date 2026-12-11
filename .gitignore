@@ -1,0 +1,11 @@
+# Never upload these to GitHub
+node_modules/
+server/.env
+.env
+server/data/
+server/uploads/
+*.db
+*.db-shm
+*.db-wal
+# ...except a starter copy of the database, if you choose to bring your data
+!server/starter-data/*.db
