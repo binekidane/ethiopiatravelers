@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log In — EthiopiaTravelers</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261209b">
+  <script src="theme.js?v=20261202b"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <nav class="container">
+      <div class="logo"><a href="index.html">Ethiopia<span>Travelers</span></a></div>
+      <ul class="nav-links">
+        <li><a href="about.html" data-i18n="nav_about">About</a></li>
+        <li><a href="tours.html" data-i18n="nav_tours">Tours</a></li>
+        <li><a href="magazine.html" data-i18n="nav_magazine">Magazine</a></li>
+        <li><a href="shop.html" data-i18n="nav_shop">Shop</a></li>
+        <li><a href="contact.html" data-i18n="nav_contact">Contact</a></li>
+      </ul>
+      <div class="nav-right">
+      <div class="lang-switcher" id="langSwitcher">
+          <button class="lang-toggle" id="langToggle" type="button" aria-haspopup="true" aria-expanded="false">
+            <span id="langToggleLabel">EN</span>
+            <svg class="lang-caret" viewBox="0 0 12 8" width="10" height="7" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lang-menu" id="langMenu">
+            <button class="lang-btn" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="es">Español</button>
+            <button class="lang-btn" data-lang="de">Deutsch</button>
+            <button class="lang-btn" data-lang="ar">العربية</button>
+            <button class="lang-btn" data-lang="am">አማርኛ</button>
+          </div>
+        </div>
+        <div class="account-nav" id="accountNavSlot"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- LOGIN FORM -->
+  <section class="auth-section">
+    <div class="container">
+      <div class="auth-card">
+        <h1 data-i18n="au_login_title">Welcome Back</h1>
+        <p class="auth-sub" data-i18n="au_login_sub">Log in to track your inquiries and saved trips.</p>
+
+        <p class="auth-error" id="authError"></p>
+
+        <form id="loginForm">
+          <div class="form-field">
+            <label for="email" data-i18n="au_email">Email</label>
+            <input type="email" id="email" required>
+          </div>
+          <div class="form-field">
+            <label for="password" data-i18n="au_password">Password</label>
+            <input type="password" id="password" required>
+          </div>
+          <button type="submit" class="btn btn-primary" data-i18n="au_login_btn">Log In</button>
+        </form>
+
+        <p class="auth-switch"><a href="forgot-password.html" data-i18n="au_forgot_link">Forgot your password?</a></p>
+
+        <p class="auth-switch"><span data-i18n="au_no_account">Don't have an account?</span> <a href="signup.html" data-i18n="au_signup_link">Sign up</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-grid">
+      <div class="logo">Ethiopia<span>Travelers</span></div>
+      <p data-i18n="footer_location">Addis Ababa, Ethiopia · hello@ethiopiatravelers.com</p>
+      <p>&copy; 2026 EthiopiaTravelers</p>
+    </div>
+  </footer>
+
+  <script src="api-client.js?v=20261209b"></script>
+  <script src="email-verify.js?v=20261211b"></script>
+  <script src="translations.js?v=20261202b"></script>
+  <script src="auth-translations.js?v=20261211b"></script>
+  <script src="i18n.js?v=20261211b"></script>
+  <script>
+    function homeFor(user) {
+      if (user && user.role === 'admin') return 'admin.html';
+      if (user && user.role === 'merchant') return 'merchant.html';
+      return 'index.html';
+    }
+
+    // If already logged in, no need to be here
+    if (Auth.isLoggedIn()) {
+      window.location.href = homeFor(Auth.getUser());
+    }
+
+    const form = document.getElementById('loginForm');
+    const errorEl = document.getElementById('authError');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorEl.classList.remove('visible');
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      try {
+        const data = await apiFetch('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password })
+        });
+        Auth.setSession(data.token, data.user);
+
+        // Return to wherever the visitor came from, if flagged (e.g. shop checkout)
+        const params = new URLSearchParams(window.location.search);
+        const redirect = params.get('redirect');
+        // only allow redirects to pages on this site (e.g. shop.html), never to other websites
+        window.location.href = /^[A-Za-z0-9_-]+\.html(\?[^\s]*)?$/.test(redirect || '') ? redirect : homeFor(data.user);
+      } catch (err) {
+        if (err.code === 'EMAIL_NOT_VERIFIED') {
+          // Correct password, but the email was never confirmed: ask for the code we just sent.
+          showEmailCodeStep({
+            card: form.closest('.auth-card'),
+            email: err.data.email,
+            wait: err.data.wait,
+            onVerified: ({ token, user }) => {
+              Auth.setSession(token, user);
+              const redirect = new URLSearchParams(window.location.search).get('redirect');
+              window.location.href = /^[A-Za-z0-9_-]+\.html(\?[^\s]*)?$/.test(redirect || '') ? redirect : homeFor(user);
+            }
+          });
+          return;
+        }
+        errorEl.textContent = tServer(err.message);
+        errorEl.classList.add('visible');
+      }
+    });
+  </script>
+</body>
+</html>

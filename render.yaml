@@ -1,0 +1,41 @@
+# render.yaml — tells Render how to run the website (Render → New → Blueprint).
+# One service runs everything: the pages, the API, the database and uploaded photos.
+# The database and photos live on a disk mounted at /var/data, so they survive updates.
+services:
+  - type: web
+    name: ethiopiatravelers
+    runtime: node
+    region: frankfurt          # closest Render region to Ethiopia
+    plan: starter              # paid plan: always on, can have a disk, can send email
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: node seed.js && node server.js
+    healthCheckPath: /api/health
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DB_PATH
+        value: /var/data/ethiopiatravelers.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: JWT_SECRET
+        generateValue: true    # Render makes a long random secret
+      # Filled in on Render's screen when you create the Blueprint (never stored in GitHub):
+      - key: SITE_URL          # e.g. https://ethiopiatravelers.com
+        sync: false
+      - key: SEED_ADMIN_EMAIL  # your admin login email
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER         # ethiopiatravelers@gmail.com
+        sync: false
+      - key: SMTP_PASS         # the 16-letter Gmail App Password
+        sync: false
+      - key: PHONE_SMS_CHECK
+        value: "off"

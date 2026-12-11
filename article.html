@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magazine — EthiopiaTravelers</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261209b">
+  <script src="theme.js?v=20261202b"></script>
+  <style>body { overflow-x: clip; }</style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <nav class="container">
+      <div class="logo"><a href="index.html">Ethiopia<span>Travelers</span></a></div>
+      <ul class="nav-links">
+        <li><a href="about.html" data-i18n="nav_about">About</a></li>
+        <li><a href="tours.html" data-i18n="nav_tours">Tours</a></li>
+        <li><a href="magazine.html" data-i18n="nav_magazine">Magazine</a></li>
+        <li><a href="shop.html" data-i18n="nav_shop">Shop</a></li>
+        <li><a href="contact.html" data-i18n="nav_contact">Contact</a></li>
+      </ul>
+      <div class="nav-right">
+      <div class="lang-switcher" id="langSwitcher">
+          <button class="lang-toggle" id="langToggle" type="button" aria-haspopup="true" aria-expanded="false">
+            <span id="langToggleLabel">EN</span>
+            <svg class="lang-caret" viewBox="0 0 12 8" width="10" height="7" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lang-menu" id="langMenu">
+            <button class="lang-btn" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="es">Español</button>
+            <button class="lang-btn" data-lang="de">Deutsch</button>
+            <button class="lang-btn" data-lang="ar">العربية</button>
+            <button class="lang-btn" data-lang="am">አማርኛ</button>
+          </div>
+        </div>
+        <div class="account-nav" id="accountNavSlot"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ARTICLE -->
+  <main id="articleRoot"><p class="art-loading">Loading story…</p></main>
+
+  <!-- MORE STORIES -->
+  <section class="tours art-more" id="moreStories" style="display:none;">
+    <div class="container">
+      <div class="section-head"><h2>More stories</h2></div>
+      <div class="tour-grid mag-grid" id="moreGrid"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-grid">
+      <div class="logo">Ethiopia<span>Travelers</span></div>
+      <p data-i18n="footer_location">Addis Ababa, Ethiopia · hello@ethiopiatravelers.com</p>
+      <p>&copy; 2026 EthiopiaTravelers</p>
+    </div>
+  </footer>
+
+  <script src="api-client.js?v=20261209b"></script>
+  <script src="translations.js?v=20261202b"></script>
+  <script src="i18n.js?v=20261202b"></script>
+  <script src="lightbox.js?v=20261202b"></script>
+  <script src="article.js?v=20261202b"></script>
+</body>
+</html>

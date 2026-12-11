@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — EthiopiaTravelers</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261209b">
+  <script src="theme.js?v=20261202b"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <nav class="container">
+      <div class="logo"><a href="index.html">Ethiopia<span>Travelers</span></a></div>
+      <ul class="nav-links">
+        <li><a href="about.html" data-i18n="nav_about">About</a></li>
+        <li><a href="tours.html" data-i18n="nav_tours">Tours</a></li>
+        <li><a href="magazine.html" data-i18n="nav_magazine">Magazine</a></li>
+        <li><a href="shop.html" data-i18n="nav_shop">Shop</a></li>
+        <li><a href="contact.html" data-i18n="nav_contact">Contact</a></li>
+      </ul>
+      <div class="nav-right">
+      <div class="lang-switcher" id="langSwitcher">
+          <button class="lang-toggle" id="langToggle" type="button" aria-haspopup="true" aria-expanded="false">
+            <span id="langToggleLabel">EN</span>
+            <svg class="lang-caret" viewBox="0 0 12 8" width="10" height="7" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lang-menu" id="langMenu">
+            <button class="lang-btn" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="es">Español</button>
+            <button class="lang-btn" data-lang="de">Deutsch</button>
+            <button class="lang-btn" data-lang="ar">العربية</button>
+            <button class="lang-btn" data-lang="am">አማርኛ</button>
+          </div>
+        </div>
+        <div class="account-nav" id="accountNavSlot"></div>
+      </div>
+    </nav>
+  </header>
+
+  <section class="contact-hero">
+    <div class="container">
+      <h1 id="coTitle">Checkout</h1>
+      <p id="coSub">Enter your delivery details and choose how you would like to pay.</p>
+    </div>
+  </section>
+
+  <section class="tours">
+    <div class="container">
+      <div id="coMain" class="co-grid">
+        <form id="coForm" class="co-form" novalidate>
+          <h2>Delivery details</h2>
+          <div class="co-row">
+            <div class="form-field"><label for="coName">Full name</label><input id="coName" autocomplete="name" required></div>
+            <div class="form-field"><label for="coPhone">Phone number</label><input id="coPhone" type="tel" autocomplete="tel" placeholder="+251 9…" required></div>
+          </div>
+          <div class="form-field"><label for="coEmail">Email</label><input id="coEmail" type="email" autocomplete="email" required></div>
+          <div class="form-field"><label for="coZone">Where should we deliver?</label>
+            <select id="coZone"><option value="addis">Addis Ababa and around — delivery Br 600</option><option value="ethiopia_other">Another town in Ethiopia — we confirm the delivery fee</option><option value="international">Outside Ethiopia — we confirm the delivery fee</option></select></div>
+          <div class="co-row">
+            <div class="form-field" id="coCountryWrap" hidden><label for="coCountry">Country</label><input id="coCountry" autocomplete="country-name"></div>
+            <div class="form-field"><label for="coCity">City / town</label><input id="coCity" autocomplete="address-level2" required></div>
+          </div>
+          <p class="co-zone-note" id="coZoneNote" hidden></p>
+          <div class="form-field"><label for="coAddress">Delivery address</label><textarea id="coAddress" rows="3" autocomplete="street-address" placeholder="Street, area, house or building number, landmark" required></textarea></div>
+          <div class="form-field"><label for="coNotes">Notes for the seller (optional)</label><textarea id="coNotes" rows="2" placeholder="Best time to call, delivery instructions…"></textarea></div>
+
+          <h2 style="margin-top:28px;">Payment</h2>
+          <label class="co-pay"><input type="radio" name="pay" value="transfer" checked>
+            <span><strong>Bank transfer / mobile money</strong><small>Send the total to the account below, then upload your receipt. We confirm and arrange delivery.</small></span></label>
+          <div class="co-payinfo" id="coPayInfo"></div>
+          <label class="co-pay co-pay-card" id="coCardOpt"><input type="radio" name="pay" value="card" disabled>
+            <span><strong>Pay by card</strong><small id="coCardNote">Not available yet — please use bank transfer.</small></span></label>
+
+          <p class="auth-error" id="coError" role="alert"></p>
+          <button class="btn btn-primary" id="coPlace" type="submit" style="width:100%; justify-content:center;">Place order</button>
+          <p class="co-fine">You won't be charged online. After placing the order you can upload your transfer receipt.</p>
+        </form>
+
+        <aside class="co-summary" id="coSummary" aria-label="Order summary"></aside>
+      </div>
+      <form id="lookupForm" class="co-lookup">
+        <strong>Already placed an order?</strong>
+        <input id="lkCode" placeholder="Order number, e.g. ET-10001" aria-label="Order number"><input id="lkEmail" type="email" placeholder="Email used for the order" aria-label="Email">
+        <button class="btn btn-ghost" type="submit">Check my order</button><span class="auth-error" id="lkError" role="alert"></span>
+      </form>
+
+      <div id="coDone" hidden></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-grid">
+      <div class="logo">Ethiopia<span>Travelers</span></div>
+      <p data-i18n="footer_location">Addis Ababa, Ethiopia · hello@ethiopiatravelers.com</p>
+      <p>&copy; 2026 EthiopiaTravelers</p>
+    </div>
+  </footer>
+
+  <script src="api-client.js?v=20261209b"></script>
+  <script src="translations.js?v=20261202b"></script>
+  <script src="i18n.js?v=20261202b"></script>
+  <script>
+    const CART_KEY = 'et_cart';
+    const birr = n => 'Br ' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    const $ = id => document.getElementById(id);
+    const getCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; } };
+    const setCart = c => { localStorage.setItem(CART_KEY, JSON.stringify(c)); renderSummary(); };
+
+    let ADDIS_FEE = 600, SETTINGS = {};
+    const zone = () => $('coZone').value;
+    const feeNow = () => zone() === 'addis' ? ADDIS_FEE : null;
+
+    function renderSummary() {
+      const cart = getCart();
+      if (!cart.length) {
+        $('coSummary').innerHTML = '<h2>Your order</h2><p class="co-empty">Your cart is empty.</p><a class="btn btn-primary" href="shop.html">Browse the shop</a>';
+        $('coPlace').disabled = true;
+        renderPayInfo();
+        return;
+      }
+      $('coPlace').disabled = false;
+      const sub = cart.reduce((s, i) => s + (Number(i.price_etb) || 0) * (i.qty || 1), 0);
+      const fee = feeNow();
+      $('coSummary').innerHTML = `<h2>Your order</h2>
+        ${cart.map(i => `<div class="co-line"><div><div class="co-line-title">${esc(i.title)}</div>
+          <div class="qty-box"><button type="button" data-q="-1" data-id="${i.id}" aria-label="One less">−</button><span>${i.qty || 1}</span><button type="button" data-q="1" data-id="${i.id}" aria-label="One more" ${(i.qty || 1) >= (i.max || 99) ? 'disabled' : ''}>+</button></div>
+          <button type="button" class="cart-line-remove" data-rm="${i.id}">Remove</button></div>
+          <div class="co-line-price">${birr((Number(i.price_etb) || 0) * (i.qty || 1))}</div></div>`).join('')}
+        <div class="co-line co-sub"><div>Items</div><div class="co-line-price">${birr(sub)}</div></div>
+        <div class="co-line co-sub"><div>Delivery</div><div class="co-line-price">${fee == null ? 'We will confirm' : birr(fee)}</div></div>
+        <div class="co-total"><span>${fee == null ? 'Items total' : 'Total'}</span><strong>${birr(sub + (fee || 0))}</strong></div>
+        ${fee == null ? '<p class="co-fine"><strong>+ delivery fee.</strong> After you place the order, contact us with your order number — we will tell you the delivery fee, and then you can pay.</p>' : ''}
+        <a class="co-more" href="shop.html">← Add more items</a>`;
+      $('coSummary').querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+        const c = getCart(), l = c.find(x => x.id === Number(b.dataset.id));
+        if (l) { l.qty = Math.max(1, Math.min(l.max || 99, (l.qty || 1) + Number(b.dataset.q))); setCart(c); }
+      }));
+      $('coSummary').querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => setCart(getCart().filter(x => x.id !== Number(b.dataset.rm)))));
+      renderPayInfo();
+    }
+
+    // The account details appear as soon as "Bank transfer / mobile money" is selected, with copy buttons.
+    function bankHtml(s) { return payDetailsHtml(s); }
+    function wireCopy(root) {
+      root.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Select & copy'; }
+        setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+      }));
+    }
+    function renderPayInfo() {
+      const box = $('coPayInfo'), show = document.querySelector('input[name=pay]:checked').value === 'transfer';
+      box.hidden = !show;
+      if (!show) return;
+      const fee = feeNow();
+      box.innerHTML = `<h3>Send your payment to</h3>${bankHtml(SETTINGS)}
+        <p class="co-fine">${fee == null ? '<strong>Don\'t pay yet</strong> — your delivery fee is confirmed after you order. You will then see the exact amount to send.' : 'After you place the order you will see the exact amount, and can upload your transfer receipt.'}</p>`;
+      wireCopy(box);
+    }
+    function applyZone() {
+      const z = zone(), intl = z === 'international';
+      $('coCountryWrap').hidden = !intl;
+      $('coCountry').required = intl;
+      const n = $('coZoneNote');
+      n.hidden = z === 'addis';
+      n.textContent = z === 'addis' ? '' : 'The delivery fee for this location is confirmed by our team. Place your order, then contact us with your order number to get the fee — you pay after that.';
+      renderSummary();
+    }
+
+    const STATUS_TEXT = {
+      awaiting_fee: ['Delivery fee to be confirmed', 'Please contact us with your order number and location. We will tell you the delivery fee, then you can pay.'],
+      awaiting_payment: ['Waiting for your payment', 'Send the total using the details below, then enter the reference so we can confirm it.'],
+      payment_submitted: ['Payment reference received', 'Thank you! We are checking your payment and will confirm by email and phone.'],
+      paid: ['Payment confirmed', 'Your payment is confirmed. The seller is preparing your order for delivery.'],
+      shipped: ['On its way', 'Your order has been sent. The seller will contact you on your phone for delivery.'],
+      delivered: ['Delivered', 'Your order was delivered. Thank you for shopping with us!'],
+      rejected: ['Payment not accepted', 'We could not verify your payment or receipt, so this order was not confirmed and the items were released. If you think this is a mistake please contact us, or place a new order with the correct payment.'],
+      cancelled: ['Cancelled', 'This order was cancelled.']
+    };
+
+    async function showOrder(order) {
+      await loadSiteSettings();
+      const s = SITE_SETTINGS || {};
+      const [title, text] = STATUS_TEXT[order.status] || [order.status, ''];
+      const phone = s.contact_phone || '', email = s.contact_email || 'hello@ethiopiatravelers.com';
+      const needsFee = order.status === 'awaiting_fee';
+      const needsPay = order.payment_method === 'transfer' && ['awaiting_payment', 'payment_submitted'].includes(order.status);
+      const feeLine = order.delivery_fee == null ? '<div class="co-line"><div>Delivery</div><div class="co-line-price">To be confirmed</div></div>'
+        : `<div class="co-line"><div>Delivery</div><div class="co-line-price">${birr(order.delivery_fee)}</div></div>`;
+      $('coMain').hidden = true; $('lookupForm').hidden = true;
+      $('coTitle').textContent = 'Order ' + order.code;
+      $('coSub').textContent = 'Thank you, ' + order.name.split(' ')[0] + '! Your order is placed.';
+      $('coDone').hidden = false;
+      $('coDone').innerHTML = `<div class="co-done">
+        <div class="co-status co-status-${order.status}"><strong>${esc(title)}</strong><span>${esc(text)}</span></div>
+        <div class="co-grid2">
+          <div class="co-card"><h3>Order ${esc(order.code)}</h3>
+            ${order.items.map(i => `<div class="co-line"><div>${esc(i.title)} × ${i.qty}</div><div class="co-line-price">${birr(i.price_etb * i.qty)}</div></div>`).join('')}
+            ${feeLine}
+            <div class="co-total"><span>${needsFee ? 'Items total' : 'Total to pay'}</span><strong>${birr(order.total_etb)}</strong></div>
+            <p class="co-fine"><strong>Deliver to:</strong><br>${esc(order.name)} · ${esc(order.phone)}<br>${esc(order.address)}, ${esc(order.city)}, ${esc(order.country)}</p></div>
+          ${needsFee ? `<div class="co-card"><h3>Get your delivery fee</h3>
+            <p>Delivery to <strong>${esc(order.city)}, ${esc(order.country)}</strong> is quoted by our team. Please contact us and quote your order number <strong>${esc(order.code)}</strong>:</p>
+            <dl class="co-bank">${phone ? `<dt>Phone / WhatsApp</dt><dd><a href="tel:${esc(phone)}">${esc(phone)}</a></dd>` : ''}<dt>Email</dt><dd><a href="mailto:${esc(email)}?subject=Delivery fee for order ${esc(order.code)}">${esc(email)}</a></dd></dl>
+            <p class="co-fine">Once we confirm the fee, come back to <strong>checkout.html</strong> and use “Check my order” (order number + your email) to see the amount and pay.</p></div>` : ''}
+          ${needsPay ? `<div class="co-card"><h3>How to pay</h3>
+            <p class="co-amount">Send exactly <strong>${birr(order.total_etb)}</strong></p>
+            ${bankHtml(s)}
+            <p class="co-fine">Use <strong>${esc(order.code)}</strong> as the payment reference / note if your bank allows it.</p>
+            <form id="refForm" class="co-ref">
+              <label for="rcFile">1. Upload a photo or screenshot of your transfer receipt</label>
+              <input id="rcFile" type="file" accept="image/png,image/jpeg,image/webp">
+              ${order.receipt_url ? `<p class="co-fine">Receipt received ✓ <a href="${esc(imgUrl(order.receipt_url))}" target="_blank" rel="noopener">view</a> — upload another to replace it.</p>` : ''}
+              <label for="refInput">2. …and/or enter the transaction number</label>
+              <input id="refInput" value="${esc(order.payment_ref || '')}" placeholder="e.g. FT2634…">
+              <button class="btn btn-primary" type="submit">Send to our team</button>
+              <p class="auth-error" id="refError" role="alert"></p></form></div>` : ''}
+        </div>
+        <p style="margin-top:22px;"><a class="btn btn-ghost" href="shop.html">Continue shopping</a></p></div>`;
+      wireCopy($('coDone'));
+      const rf = $('refForm');
+      if (rf) rf.addEventListener('submit', async e => {
+        e.preventDefault();
+        const err = $('refError'); err.classList.remove('visible');
+        const file = $('rcFile').files[0], ref = $('refInput').value.trim();
+        if (!file && ref.length < 3) { err.textContent = 'Please upload your receipt, or enter the transaction number.'; err.classList.add('visible'); return; }
+        const btn = rf.querySelector('button'); btn.disabled = true; btn.textContent = 'Sending…';
+        try {
+          let r = null;
+          const q = `email=${encodeURIComponent(order.email)}`;
+          if (file) {
+            const fd = new FormData(); fd.append('image', file, file.name);
+            r = await apiFetch(`/orders/${encodeURIComponent(order.code)}/receipt?${q}`, { method: 'POST', body: fd });
+          }
+          if (ref.length >= 3) r = await apiFetch(`/orders/${encodeURIComponent(order.code)}/payment`, { method: 'POST', body: JSON.stringify({ email: order.email, reference: ref }) });
+          showOrder(r.order);
+        } catch (ex) { err.textContent = ex.message; err.classList.add('visible'); btn.disabled = false; btn.textContent = 'Send to our team'; }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    $('coForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const err = $('coError'); err.classList.remove('visible');
+      const cart = getCart();
+      if (!cart.length) return;
+      const btn = $('coPlace'); btn.disabled = true; btn.textContent = 'Placing order…';
+      try {
+        const r = await apiFetch('/orders', { method: 'POST', body: JSON.stringify({
+          items: cart.map(i => ({ id: i.id, qty: i.qty || 1 })),
+          name: $('coName').value, email: $('coEmail').value, phone: $('coPhone').value,
+          delivery_zone: zone(), country: $('coCountry').value, city: $('coCity').value, address: $('coAddress').value, notes: $('coNotes').value,
+          payment_method: document.querySelector('input[name=pay]:checked').value }) });
+        localStorage.removeItem(CART_KEY);
+        try { localStorage.setItem('et_last_order', JSON.stringify({ code: r.order.code, email: r.order.email })); } catch (x) { /* ignore */ }
+        showOrder(r.order);
+      } catch (ex) {
+        err.textContent = ex.message; err.classList.add('visible');
+        btn.disabled = false; btn.textContent = 'Place order';
+      }
+    });
+
+    $('coZone').addEventListener('change', applyZone);
+    document.querySelectorAll('input[name=pay]').forEach(r => r.addEventListener('change', renderPayInfo));
+    $('lookupForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      $('lkError').classList.remove('visible');
+      try {
+        const code = $('lkCode').value.trim().toUpperCase(), em = $('lkEmail').value.trim();
+        const r = await apiFetch(`/orders/${encodeURIComponent(code)}?email=${encodeURIComponent(em)}`);
+        showOrder(r.order);
+      } catch (ex) { $('lkError').textContent = ex.message; $('lkError').classList.add('visible'); }
+    });
+
+    (async function init() {
+      const u = Auth.getUser();
+      if (u) { $('coName').value = u.full_name || ''; $('coEmail').value = u.email || ''; if (u.phone) $('coPhone').value = u.phone; }
+      try { await loadSiteSettings(); SETTINGS = SITE_SETTINGS || {}; } catch (e) { /* ignore */ }
+      try {
+        const cfg = await apiFetch('/orders/config');
+        ADDIS_FEE = cfg.addis_fee;
+        $('coZone').options[0].textContent = `Addis Ababa and around — delivery ${birr(ADDIS_FEE)}`;
+        if (cfg.card) { document.querySelector('input[value=card]').disabled = false; $('coCardNote').textContent = 'Pay securely with your debit or credit card.'; }
+      } catch (e) { /* ignore */ }
+      const want = new URLSearchParams(location.search).get('order');
+      if (want) {
+        try {
+          const last = JSON.parse(localStorage.getItem('et_last_order') || '{}');
+          if (last.code === want) { const r = await apiFetch(`/orders/${encodeURIComponent(want)}?email=${encodeURIComponent(last.email)}`); return showOrder(r.order); }
+        } catch (e) { /* fall through to the form */ }
+      }
+      applyZone();
+    })();
+  </script>
+</body>
+</html>

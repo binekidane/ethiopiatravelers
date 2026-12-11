@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact & Book — EthiopiaTravelers</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261209b">
+  <script src="theme.js?v=20261202b"></script>
+</head>
+<body>
+
+  <!-- HEADER (identical to index.html — same nav on every page) -->
+  <header>
+    <nav class="container">
+      <div class="logo"><a href="index.html">Ethiopia<span>Travelers</span></a></div>
+      <ul class="nav-links">
+        <li><a href="about.html" data-i18n="nav_about">About</a></li>
+        <li><a href="tours.html" data-i18n="nav_tours">Tours</a></li>
+        <li><a href="magazine.html" data-i18n="nav_magazine">Magazine</a></li>
+        <li><a href="shop.html" data-i18n="nav_shop">Shop</a></li>
+        <li><a href="contact.html" data-i18n="nav_contact">Contact</a></li>
+      </ul>
+      <div class="nav-right">
+      <div class="lang-switcher" id="langSwitcher">
+          <button class="lang-toggle" id="langToggle" type="button" aria-haspopup="true" aria-expanded="false">
+            <span id="langToggleLabel">EN</span>
+            <svg class="lang-caret" viewBox="0 0 12 8" width="10" height="7" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lang-menu" id="langMenu">
+            <button class="lang-btn" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="es">Español</button>
+            <button class="lang-btn" data-lang="de">Deutsch</button>
+            <button class="lang-btn" data-lang="ar">العربية</button>
+            <button class="lang-btn" data-lang="am">አማርኛ</button>
+          </div>
+        </div>
+        <div class="account-nav" id="accountNavSlot"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- PAGE INTRO -->
+  <section class="contact-hero">
+    <div class="container contact-hero-row">
+      <div class="hero-text">
+      <h1 data-i18n="contact_page_title">Plan Your Trip</h1>
+      <p data-i18n="contact_page_subtitle">Tell us where you want to go and we'll reply within a day with a route and price.</p>
+      </div>
+      <div class="hero-follow">
+    <h2 id="followTitle" hidden>Follow Us</h2>
+    <div class="social-links">
+      <!-- The links are set by the admin: Admin → Site Appearance → Social media links -->
+      <a href="#" class="social-icon" data-social="social_tiktok" hidden aria-label="TikTok" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82c-.9-.78-1.47-1.9-1.6-3.14h-3.1v13.44c0 1.67-1.36 3.03-3.03 3.03a3.03 3.03 0 0 1-3.03-3.03 3.03 3.03 0 0 1 3.03-3.03c.28 0 .55.04.8.11V9.9a6.16 6.16 0 0 0-.8-.05A6.18 6.18 0 0 0 3 16.03 6.18 6.18 0 0 0 9.18 22.2a6.18 6.18 0 0 0 6.18-6.18V9.4a9.24 9.24 0 0 0 5.34 1.7V7.99a6.23 6.23 0 0 1-4.1-2.17z"/></svg>
+      </a>
+      <a href="#" class="social-icon" data-social="social_instagram" hidden aria-label="Instagram" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg>
+      </a>
+      <a href="#" class="social-icon" data-social="social_youtube" hidden aria-label="YouTube" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.5 6.42a2.78 2.78 0 0 0-1.96-1.97C18.88 4 12 4 12 4s-6.88 0-8.54.45A2.78 2.78 0 0 0 1.5 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .5 5.58 2.78 2.78 0 0 0 1.96 1.97C5.12 20 12 20 12 20s6.88 0 8.54-.45a2.78 2.78 0 0 0 1.96-1.97A29 29 0 0 0 23 12a29 29 0 0 0-.5-5.58zM9.75 15.5v-7l6 3.5-6 3.5z"/></svg>
+      </a>
+    </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT INFO + BOOKING FORM -->
+  <section>
+    <div class="container contact-wrap">
+
+      <!-- Left column: contact details -->
+      <div class="contact-info">
+        <h2>Reach Us Directly</h2>
+        <p>Prefer email or phone? We're happy to plan by message too.</p>
+        <div class="info-row">
+          <span class="info-label">Email</span>
+          <span data-setting="contact_email">hello@ethiopiatravelers.com</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Phone</span>
+          <span data-setting="contact_phone">+251 900 000 000</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Based in</span>
+          <span>Addis Ababa, Ethiopia</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Hours</span>
+          <span>Mon–Sat, 9am–6pm EAT</span>
+        </div>
+
+      </div>
+
+      <!-- Right column: the booking form -->
+      <div>
+        <form id="bookingForm">
+
+          <div class="form-row" id="guestRow">
+            <div>
+              <label for="fullName">Full Name</label>
+              <input type="text" id="fullName" name="fullName" required>
+            </div>
+            <div>
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="tour">Tour of Interest</label>
+              <select id="tour" name="tour">
+                <option value="lalibela">Lalibela & Aksum</option>
+                <option value="simien">Simien Mountains</option>
+                <option value="omo">Omo Valley</option>
+                <option value="danakil">Danakil Depression</option>
+                <option value="addis">Addis Ababa City Tour</option>
+                <option value="notsure">Not sure yet</option>
+              </select>
+            </div>
+            <div>
+              <label for="travelers">Number of Travelers</label>
+              <input type="number" id="travelers" name="travelers" min="1" value="1">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="dates">Preferred Travel Dates</label>
+              <input type="text" id="dates" name="dates" placeholder="e.g. March 2027, or flexible">
+            </div>
+            <div>
+              <label for="phone">Phone / WhatsApp <span style="color:var(--stone-dim); font-weight:400;">(optional)</span></label>
+              <input type="tel" id="phone" name="phone" placeholder="+251 911 234 567">
+            </div>
+          </div>
+
+          <div>
+            <label for="message">Message</label>
+            <textarea id="message" name="message" placeholder="Tell us anything else — interests, budget, questions..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary submit-btn">Send Request</button>
+          <p id="formStatus" class="form-status"></p>
+
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER (identical to index.html) -->
+  <footer>
+    <div class="container footer-grid">
+      <div class="logo">Ethiopia<span>Travelers</span></div>
+      <p data-i18n="footer_location">Addis Ababa, Ethiopia · hello@ethiopiatravelers.com</p>
+      <p>&copy; 2026 EthiopiaTravelers</p>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT: handles what happens when the form is submitted -->
+  <script>
+    // Grab references to the form and the status message spot
+    const form = document.getElementById('bookingForm');
+    const status = document.getElementById('formStatus');
+
+    // Pre-fill fields from the page URL, e.g.:
+    //   contact.html?tour=lalibela
+    //   contact.html?tour=notsure&message=Hi!%20Here's%20my%20draft%20itinerary...&travelers=2&dates=March%202027
+    // This lets other pages hand a prepared message into this form. URLSearchParams reads whatever comes
+    // after the "?" in the address bar.
+    const params = new URLSearchParams(window.location.search);
+
+    const requestedTour = params.get('tour'); // e.g. "lalibela", or null if not present
+    if (requestedTour) {
+      const tourSelect = document.getElementById('tour');
+      // Only apply it if that value actually exists as an <option> —
+      // otherwise leave the dropdown on its default.
+      const matchExists = [...tourSelect.options].some(opt => opt.value === requestedTour);
+      if (matchExists) {
+        tourSelect.value = requestedTour;
+      }
+    }
+
+    // Pre-fill the message box (e.g. a summary written elsewhere on the site,
+    // so the visitor doesn't have to retype it)
+    const requestedMessage = params.get('message');
+    if (requestedMessage) {
+      document.getElementById('message').value = requestedMessage;
+    }
+
+    // NEW: pre-fill number of travelers and preferred dates, if provided
+    const requestedTravelers = params.get('travelers');
+    if (requestedTravelers) {
+      document.getElementById('travelers').value = requestedTravelers;
+    }
+    const requestedDates = params.get('dates');
+    if (requestedDates) {
+      document.getElementById('dates').value = requestedDates;
+    }
+
+    // Send the request to the server. It is saved in the database (Admin → Trip Requests)
+    // and emailed to the company inbox.
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault(); // stop the page from reloading — the default browser behavior
+
+      const name = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      if (name === '' || email === '') {
+        status.textContent = 'Please fill in your name and email.';
+        status.className = 'form-status error';
+        return;
+      }
+
+      const tourSelect = document.getElementById('tour');
+      const button = form.querySelector('.submit-btn');
+      button.disabled = true;
+      status.textContent = 'Sending…';
+      status.className = 'form-status';
+      try {
+        await apiFetch('/requests', {
+          method: 'POST',
+          body: JSON.stringify({
+            name, email,
+            phone: document.getElementById('phone').value.trim(),
+            tour: tourSelect.value,
+            tour_title: tourSelect.options[tourSelect.selectedIndex] ? tourSelect.options[tourSelect.selectedIndex].text : '',
+            travelers: document.getElementById('travelers').value,
+            dates: document.getElementById('dates').value.trim(),
+            message: document.getElementById('message').value.trim()
+          })
+        });
+        status.textContent = 'Thanks, ' + name + '! Your request was sent. We\'ll reply to ' + email + ' soon.';
+        status.className = 'form-status success';
+        const keepName = document.getElementById('fullName').value, keepEmail = document.getElementById('email').value;
+        form.reset();
+        // Logged-in people: keep their name and email filled in.
+        if (document.getElementById('guestRow').hidden) {
+          document.getElementById('fullName').value = keepName;
+          document.getElementById('email').value = keepEmail;
+        }
+      } catch (err) {
+        status.textContent = 'Sorry, your request could not be sent (' + err.message + '). Please try again, or email us directly.';
+        status.className = 'form-status error';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+
+  <script src="api-client.js?v=20261209b"></script>
+  <script src="translations.js?v=20261202b"></script>
+  <script src="i18n.js?v=20261202b"></script>
+  <script>
+    // Signed-in clients: no need to type their name and email again — use the ones from their account.
+    // Only guests see (and must fill in) the Full Name / Email fields.
+    (function () {
+      const u = Auth.isLoggedIn() ? Auth.getUser() : null;
+      if (!u || !u.email) return;
+      const nameEl = document.getElementById('fullName'), emailEl = document.getElementById('email');
+      nameEl.value = u.full_name || u.name || u.email;
+      emailEl.value = u.email;
+      nameEl.required = false; emailEl.required = false;
+      const row = document.getElementById('guestRow');
+      row.hidden = true;
+      row.insertAdjacentHTML('afterend', '<p class="signed-as" id="signedAs"></p>');
+      document.getElementById('signedAs').textContent = 'Sending as ' + nameEl.value + ' (' + u.email + ')';
+    })();
+  </script>
+  <script>
+    // Build the "Tour of Interest" dropdown from the live tour list, so tours added
+    // in the admin panel can be chosen here too. If the server can't be reached,
+    // the built-in options above stay as they are.
+    (async function syncTourOptions() {
+      try {
+        const data = await apiFetch('/tours');
+        if (!data.tours.length) return;
+        const select = document.getElementById('tour');
+        select.innerHTML = data.tours.map(t => `<option value="${esc(t.slug)}">${esc(t.title)}</option>`).join('')
+          + '<option value="notsure">Not sure yet</option>';
+        const wanted = new URLSearchParams(window.location.search).get('tour');
+        if (wanted && [...select.options].some(o => o.value === wanted)) select.value = wanted;
+      } catch (err) { /* keep the built-in options */ }
+    })();
+  </script>
+</body>
+</html>

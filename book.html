@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Trip — EthiopiaTravelers</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261209b">
+  <script src="theme.js?v=20261202b"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <nav class="container">
+      <div class="logo"><a href="index.html">Ethiopia<span>Travelers</span></a></div>
+      <ul class="nav-links">
+        <li><a href="about.html" data-i18n="nav_about">About</a></li>
+        <li><a href="tours.html" data-i18n="nav_tours">Tours</a></li>
+        <li><a href="magazine.html" data-i18n="nav_magazine">Magazine</a></li>
+        <li><a href="shop.html" data-i18n="nav_shop">Shop</a></li>
+        <li><a href="contact.html" data-i18n="nav_contact">Contact</a></li>
+      </ul>
+      <div class="nav-right">
+      <div class="lang-switcher" id="langSwitcher">
+          <button class="lang-toggle" id="langToggle" type="button" aria-haspopup="true" aria-expanded="false">
+            <span id="langToggleLabel">EN</span>
+            <svg class="lang-caret" viewBox="0 0 12 8" width="10" height="7" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lang-menu" id="langMenu">
+            <button class="lang-btn" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="es">Español</button>
+            <button class="lang-btn" data-lang="de">Deutsch</button>
+            <button class="lang-btn" data-lang="ar">العربية</button>
+            <button class="lang-btn" data-lang="am">አማርኛ</button>
+          </div>
+        </div>
+        <div class="account-nav" id="accountNavSlot"></div>
+      </div>
+    </nav>
+  </header>
+
+  <section class="contact-hero">
+    <div class="container">
+      <h1 id="bkTitle">Book your trip</h1>
+      <p id="bkSub">Reserve your place and pay by bank transfer or mobile money.</p>
+    </div>
+  </section>
+
+  <section class="tours">
+    <div class="container">
+      <div id="bkMain" class="co-grid">
+        <form id="bkForm" class="co-form" novalidate>
+          <h2>Your details</h2>
+          <div class="co-row">
+            <div class="form-field"><label for="bkName">Full name</label><input id="bkName" autocomplete="name" required></div>
+            <div class="form-field"><label for="bkPhone">Phone number</label><input id="bkPhone" type="tel" autocomplete="tel" placeholder="+251 9…" required></div>
+          </div>
+          <div class="form-field"><label for="bkEmail">Email</label><input id="bkEmail" type="email" autocomplete="email" required></div>
+
+          <h2 style="margin-top:24px;">Who is coming?</h2>
+          <div class="co-row">
+            <div class="form-field" id="bkSingleWrap"><label for="bkSingles" id="bkSinglesLabel">Individuals</label><input id="bkSingles" type="number" min="0" max="30" value="1"></div>
+            <div class="form-field" id="bkCoupleWrap"><label for="bkCouples" id="bkCouplesLabel">Couples</label><input id="bkCouples" type="number" min="0" max="30" value="0"></div>
+          </div>
+          <div class="form-field"><label for="bkNotes">Anything we should know? (optional)</label><textarea id="bkNotes" rows="2" placeholder="Food needs, pick-up point, questions…"></textarea></div>
+
+          <h2 style="margin-top:28px;">Payment</h2>
+          <label class="co-pay"><input type="radio" name="pay" value="transfer" checked>
+            <span><strong>Bank transfer / mobile banking</strong><small>Tap to see our bank and mobile banking details. Send the total, then upload your receipt (screenshot). We confirm your place.</small></span></label>
+          <div class="co-payinfo" id="bkPayInfo"></div>
+          <label class="co-pay co-pay-card" id="bkCardOpt"><input type="radio" name="pay" value="card" disabled>
+            <span><strong>Pay by card</strong><small>Not available yet — please use bank transfer or mobile banking for now.</small></span></label>
+
+          <p class="auth-error" id="bkError" role="alert"></p>
+          <button class="btn btn-primary" id="bkPlace" type="submit" style="width:100%; justify-content:center;">Reserve my place</button>
+          <p class="co-fine">You won't be charged online. After reserving you can upload your transfer receipt.</p>
+        </form>
+        <aside class="co-summary" id="bkSummary" aria-label="Trip summary"></aside>
+      </div>
+      <form id="lookupForm" class="co-lookup">
+        <strong>Already booked?</strong>
+        <input id="lkCode" placeholder="Booking number, e.g. TR-10001" aria-label="Booking number"><input id="lkEmail" type="email" placeholder="Email used for the booking" aria-label="Email">
+        <button class="btn btn-ghost" type="submit">Check my booking</button><span class="auth-error" id="lkError" role="alert"></span>
+      </form>
+      <div id="bkDone" hidden></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-grid">
+      <div class="logo">Ethiopia<span>Travelers</span></div>
+      <p data-i18n="footer_location">Addis Ababa, Ethiopia · hello@ethiopiatravelers.com</p>
+      <p>&copy; 2026 EthiopiaTravelers</p>
+    </div>
+  </footer>
+
+  <script src="api-client.js?v=20261209b"></script>
+  <script src="translations.js?v=20261202b"></script>
+  <script src="i18n.js?v=20261202b"></script>
+  <script>
+    const birr = n => 'Br ' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    const $ = id => document.getElementById(id);
+    let TOUR = null, SETTINGS = {};
+
+    const STATUS_TEXT = {
+      awaiting_payment: ['Waiting for your payment', 'Send the total using the details below, then upload your receipt so we can confirm your place.'],
+      payment_submitted: ['Payment received — being checked', 'Thank you! We are checking your payment and will confirm your place by email and phone.'],
+      paid: ['Booking confirmed', 'Your payment is confirmed and your place is reserved. We will contact you with the meeting point and details.'],
+      rejected: ['Payment not accepted', 'We could not verify your payment or receipt, so this booking was not confirmed. If you think this is a mistake please contact us, or make a new booking with the correct payment.'],
+      cancelled: ['Cancelled', 'This booking was cancelled.']
+    };
+    function bankHtml(s) { return payDetailsHtml(s); }
+    function wireCopy(root) {
+      root.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied ✓'; } catch (e) { b.textContent = 'Select & copy'; }
+        setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+      }));
+    }
+    const counts = () => ({ singles: Math.max(0, parseInt($('bkSingles').value, 10) || 0), couples: Math.max(0, parseInt($('bkCouples').value, 10) || 0) });
+    const totalNow = () => { const c = counts(); return c.singles * (TOUR.price_single || 0) + c.couples * (TOUR.price_couple || 0); };
+
+    function renderSummary() {
+      if (!TOUR) return;
+      const c = counts(), people = c.singles + 2 * c.couples;
+      $('bkSummary').innerHTML = `<h2>${esc(TOUR.title)}</h2>
+        <p class="trip-date">📅 ${esc(tripDates(TOUR.trip_start, TOUR.trip_end))} <span class="eth-date">· ${esc(tripDatesEth(TOUR.trip_start, TOUR.trip_end))}</span></p>
+        <p class="co-fine">${esc(TOUR.duration)} · ${esc(TOUR.pace)}</p>
+        ${c.singles ? `<div class="co-line co-sub"><div>${c.singles} × individual (${birr(TOUR.price_single)})</div><div class="co-line-price">${birr(c.singles * TOUR.price_single)}</div></div>` : ''}
+        ${c.couples ? `<div class="co-line co-sub"><div>${c.couples} × couple (${birr(TOUR.price_couple)})</div><div class="co-line-price">${birr(c.couples * TOUR.price_couple)}</div></div>` : ''}
+        <div class="co-total"><span>Total${people ? ` · ${people} ${people === 1 ? 'person' : 'people'}` : ''}</span><strong>${birr(totalNow())}</strong></div>
+        <a class="co-more" href="tours.html">← Back to tours</a>`;
+      $('bkPlace').disabled = people < 1;
+    }
+
+    async function showBooking(b) {
+      await loadSiteSettings();
+      const s = SITE_SETTINGS || {};
+      const [title, text] = STATUS_TEXT[b.status] || [b.status, ''];
+      const needsPay = ['awaiting_payment', 'payment_submitted'].includes(b.status);
+      $('bkMain').hidden = true; $('lookupForm').hidden = true;
+      $('bkTitle').textContent = 'Booking ' + b.code;
+      $('bkSub').textContent = 'Thank you, ' + b.name.split(' ')[0] + '! Your place is reserved while we wait for your payment.';
+      $('bkDone').hidden = false;
+      $('bkDone').innerHTML = `<div class="co-done">
+        <div class="co-status co-status-${b.status}"><strong>${esc(title)}</strong><span>${esc(text)}</span></div>
+        <div class="co-grid2">
+          <div class="co-card"><h3>${esc(b.tour_title)}</h3>
+            <p class="trip-date">📅 ${esc(tripDates(b.trip_start, b.trip_end))} <span class="eth-date">· ${esc(tripDatesEth(b.trip_start, b.trip_end))}</span></p>
+            ${b.singles ? `<div class="co-line"><div>${b.singles} × individual</div><div class="co-line-price">${birr(b.singles * b.price_single)}</div></div>` : ''}
+            ${b.couples ? `<div class="co-line"><div>${b.couples} × couple</div><div class="co-line-price">${birr(b.couples * b.price_couple)}</div></div>` : ''}
+            <div class="co-total"><span>Total to pay</span><strong>${birr(b.total_etb)}</strong></div>
+            <p class="co-fine"><strong>Booked by:</strong> ${esc(b.name)} · ${esc(b.phone)}<br>${esc(b.email)}</p></div>
+          ${needsPay ? `<div class="co-card"><h3>How to pay</h3>
+            <p class="co-amount">Send exactly <strong>${birr(b.total_etb)}</strong></p>
+            ${bankHtml(s)}
+            <p class="co-fine">Use <strong>${esc(b.code)}</strong> as the payment reference / note if your bank allows it.</p>
+            <form id="refForm" class="co-ref">
+              <label for="rcFile">1. Upload a photo or screenshot of your transfer receipt</label>
+              <input id="rcFile" type="file" accept="image/png,image/jpeg,image/webp">
+              ${b.receipt_url ? `<p class="co-fine">Receipt received ✓ <a href="${esc(imgUrl(b.receipt_url))}" target="_blank" rel="noopener">view</a> — upload another to replace it.</p>` : ''}
+              <label for="refInput">2. …and/or enter the transaction number</label>
+              <input id="refInput" value="${esc(b.payment_ref || '')}" placeholder="e.g. FT2634…">
+              <button class="btn btn-primary" type="submit">Send to our team</button>
+              <p class="auth-error" id="refError" role="alert"></p></form></div>` : ''}
+        </div>
+        <p style="margin-top:22px;"><a class="btn btn-ghost" href="tours.html">Back to tours</a></p></div>`;
+      wireCopy($('bkDone'));
+      const rf = $('refForm');
+      if (rf) rf.addEventListener('submit', async e => {
+        e.preventDefault();
+        const err = $('refError'); err.classList.remove('visible');
+        const file = $('rcFile').files[0], ref = $('refInput').value.trim();
+        if (!file && ref.length < 3) { err.textContent = 'Please upload your receipt, or enter the transaction number.'; err.classList.add('visible'); return; }
+        const btn = rf.querySelector('button'); btn.disabled = true; btn.textContent = 'Sending…';
+        try {
+          let r = null;
+          const q = `email=${encodeURIComponent(b.email)}`;
+          if (file) { const fd = new FormData(); fd.append('image', file, file.name); r = await apiFetch(`/bookings/${encodeURIComponent(b.code)}/receipt?${q}`, { method: 'POST', body: fd }); }
+          if (ref.length >= 3) r = await apiFetch(`/bookings/${encodeURIComponent(b.code)}/payment`, { method: 'POST', body: JSON.stringify({ email: b.email, reference: ref }) });
+          showBooking(r.booking);
+        } catch (ex) { err.textContent = ex.message; err.classList.add('visible'); btn.disabled = false; btn.textContent = 'Send to our team'; }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    $('bkForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const err = $('bkError'); err.classList.remove('visible');
+      const btn = $('bkPlace'); btn.disabled = true; btn.textContent = 'Reserving…';
+      try {
+        const c = counts();
+        const r = await apiFetch('/bookings', { method: 'POST', body: JSON.stringify({ tour_id: TOUR.id, singles: c.singles, couples: c.couples,
+          name: $('bkName').value, email: $('bkEmail').value, phone: $('bkPhone').value, notes: $('bkNotes').value }) });
+        try { localStorage.setItem('et_last_booking', JSON.stringify({ code: r.booking.code, email: r.booking.email })); } catch (x) { /* ignore */ }
+        showBooking(r.booking);
+      } catch (ex) { err.textContent = ex.message; err.classList.add('visible'); btn.disabled = false; btn.textContent = 'Reserve my place'; }
+    });
+    ['bkSingles', 'bkCouples'].forEach(id => $(id).addEventListener('input', renderSummary));
+    $('lookupForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      $('lkError').classList.remove('visible');
+      try {
+        const r = await apiFetch(`/bookings/${encodeURIComponent($('lkCode').value.trim().toUpperCase())}?email=${encodeURIComponent($('lkEmail').value.trim())}`);
+        showBooking(r.booking);
+      } catch (ex) { $('lkError').textContent = ex.message; $('lkError').classList.add('visible'); }
+    });
+
+    (async function init() {
+      const u = Auth.getUser();
+      if (u) { $('bkName').value = u.full_name || ''; $('bkEmail').value = u.email || ''; if (u.phone) $('bkPhone').value = u.phone; }
+      try { await loadSiteSettings(); SETTINGS = SITE_SETTINGS || {}; } catch (e) { /* ignore */ }
+      $('bkPayInfo').innerHTML = `<h3>Send your payment to</h3>${bankHtml(SETTINGS)}<p class="co-fine">After you reserve, you will see the exact amount and can upload your transfer receipt.</p>`;
+      wireCopy($('bkPayInfo'));
+      document.querySelectorAll('input[name=pay]').forEach(r => r.addEventListener('change', () => { $('bkPayInfo').hidden = document.querySelector('input[name=pay]:checked').value !== 'transfer'; }));
+      const params = new URLSearchParams(location.search);
+      const want = params.get('booking');
+      if (want) {
+        try {
+          const last = JSON.parse(localStorage.getItem('et_last_booking') || '{}');
+          if (last.code === want) { const r = await apiFetch(`/bookings/${encodeURIComponent(want)}?email=${encodeURIComponent(last.email)}`); return showBooking(r.booking); }
+        } catch (e) { /* fall through */ }
+      }
+      try {
+        const id = Number(params.get('tour'));
+        TOUR = (await apiFetch('/tours')).tours.find(t => t.id === id && t.bookable) || null;
+      } catch (e) { /* ignore */ }
+      if (!TOUR) {
+        $('bkMain').hidden = true;
+        $('bkTitle').textContent = 'This trip is not open for booking';
+        $('bkSub').innerHTML = 'It may have already taken place or booking may be closed. <a href="tours.html" style="text-decoration:underline;">See our tours</a>, or check an existing booking below.';
+        return;
+      }
+      $('bkTitle').textContent = 'Book: ' + TOUR.title;
+      $('bkSub').textContent = tripDates(TOUR.trip_start, TOUR.trip_end) + ' · ' + tripDatesEth(TOUR.trip_start, TOUR.trip_end);
+      if (TOUR.price_single == null) { $('bkSingleWrap').hidden = true; $('bkSingles').value = 0; $('bkCouples').value = 1; }
+      if (TOUR.price_couple == null) { $('bkCoupleWrap').hidden = true; }
+      $('bkSinglesLabel').textContent = `Individuals — ${birr(TOUR.price_single)} each`;
+      $('bkCouplesLabel').textContent = `Couples — ${birr(TOUR.price_couple)} per couple`;
+      renderSummary();
+    })();
+  </script>
+</body>
+</html>

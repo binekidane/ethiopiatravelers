@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — EthiopiaTravelers</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261209b">
+  <script src="theme.js?v=20261202b"></script>
+  <style>
+    .field-invalid { border-color: var(--clay) !important; box-shadow: 0 0 0 2px rgba(196, 84, 52, .25); }
+    .field-error { color: var(--clay); font-size: .85rem; margin: 6px 0 0; }
+    .submit-error { margin: 0 0 14px; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <nav class="container">
+      <div class="logo"><a href="index.html">Ethiopia<span>Travelers</span></a></div>
+      <ul class="nav-links">
+        <li><a href="about.html" data-i18n="nav_about">About</a></li>
+        <li><a href="tours.html" data-i18n="nav_tours">Tours</a></li>
+        <li><a href="magazine.html" data-i18n="nav_magazine">Magazine</a></li>
+        <li><a href="shop.html" data-i18n="nav_shop">Shop</a></li>
+        <li><a href="contact.html" data-i18n="nav_contact">Contact</a></li>
+      </ul>
+      <div class="nav-right">
+      <div class="lang-switcher" id="langSwitcher">
+          <button class="lang-toggle" id="langToggle" type="button" aria-haspopup="true" aria-expanded="false">
+            <span id="langToggleLabel">EN</span>
+            <svg class="lang-caret" viewBox="0 0 12 8" width="10" height="7" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lang-menu" id="langMenu">
+            <button class="lang-btn" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="es">Español</button>
+            <button class="lang-btn" data-lang="de">Deutsch</button>
+            <button class="lang-btn" data-lang="ar">العربية</button>
+            <button class="lang-btn" data-lang="am">አማርኛ</button>
+          </div>
+        </div>
+        <div class="account-nav" id="accountNavSlot"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- SIGNUP FORM -->
+  <section class="auth-section">
+    <div class="container">
+      <div class="auth-card">
+        <h1 data-i18n="au_signup_title">Create Your Account</h1>
+        <p class="auth-sub" data-i18n="au_signup_sub">Choose how you'll use EthiopiaTravelers.</p>
+
+        <p class="auth-error" id="authError"></p>
+
+        <form id="signupForm" novalidate>
+          <div class="account-type" role="radiogroup" aria-label="Account type">
+            <label class="type-option">
+              <input type="radio" name="accountType" value="traveler" checked>
+              <span class="type-card"><strong data-i18n="au_type_traveler">Traveler</strong><span data-i18n="au_type_traveler_desc">Explore tours, shop authentic Ethiopian crafts and save your inquiries.</span></span>
+            </label>
+            <label class="type-option">
+              <input type="radio" name="accountType" value="merchant">
+              <span class="type-card"><strong data-i18n="au_type_artisan">Artisan</strong><span data-i18n="au_type_artisan_desc">Make things by hand in Ethiopia? Sell your products to travelers and shoppers worldwide.</span></span>
+            </label>
+          </div>
+
+          <div class="form-field">
+            <label for="fullName" data-i18n="au_full_name">Full Name</label>
+            <input type="text" id="fullName" required>
+          </div>
+          <div class="form-field">
+            <label for="email" data-i18n="au_email">Email</label>
+            <input type="email" id="email" required>
+          </div>
+          <div class="form-field">
+            <label for="password" data-i18n="au_password">Password</label>
+            <input type="password" id="password" minlength="8" required>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--stone-dim); margin: -12px 0 20px;" data-i18n="au_pw_hint">At least 8 characters.</p>
+
+          <div class="form-field">
+            <label for="phone" id="phoneLabel">Mobile Phone (optional)</label>
+            <input type="tel" id="phone" maxlength="40" inputmode="tel" autocomplete="tel" placeholder="0911 234 567 or +251 911 234 567" data-i18n-ph="au_phone_ph">
+            <p class="field-hint" id="phoneHint">Optional. Add it if you'd like us to be able to reach you.</p>
+          </div>
+
+          <div id="merchantFields" style="display:none;">
+            <div class="merchant-info" data-i18n="au_merchant_info">After you sign up, our team will review your shop and give you a ✓ Verified badge. Every product you add is also checked by us before it appears in the shop.</div>
+            <div class="form-field">
+              <label for="businessName" data-i18n="au_business">Shop / Business Name</label>
+              <input type="text" id="businessName" maxlength="80">
+            </div>
+            <div class="form-field">
+              <label for="location" data-i18n="au_location">Town or Region</label>
+              <input type="text" id="location" maxlength="80" placeholder="e.g. Harar, Lalibela, Addis Ababa" data-i18n-ph="au_location_ph">
+            </div>
+            <div class="form-field">
+              <label for="bio" data-i18n="au_bio">About your craft (optional)</label>
+              <textarea id="bio" rows="3" maxlength="600" placeholder="What do you make, and how?" data-i18n-ph="au_bio_ph"></textarea>
+            </div>
+          </div>
+          <p class="auth-error submit-error" id="submitError" role="alert"></p>
+          <button type="submit" class="btn btn-primary" id="createBtn" data-i18n="au_create_btn">Create Account</button>
+        </form>
+
+        <p class="auth-switch"><span data-i18n="au_have_account">Already have an account?</span> <a href="login.html" data-i18n="au_login_link">Log in</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-grid">
+      <div class="logo">Ethiopia<span>Travelers</span></div>
+      <p data-i18n="footer_location">Addis Ababa, Ethiopia · hello@ethiopiatravelers.com</p>
+      <p>&copy; 2026 EthiopiaTravelers</p>
+    </div>
+  </footer>
+
+  <script src="api-client.js?v=20261209b"></script>
+  <script src="email-verify.js?v=20261211b"></script>
+  <script src="translations.js?v=20261202b"></script>
+  <script src="auth-translations.js?v=20261211b"></script>
+  <script src="i18n.js?v=20261211b"></script>
+  <script>
+    function homeFor(user) {
+      if (user && user.role === 'admin') return 'admin.html';
+      if (user && user.role === 'merchant') return 'merchant.html';
+      return 'index.html';
+    }
+
+    if (Auth.isLoggedIn()) {
+      window.location.href = homeFor(Auth.getUser());
+    }
+
+    const form = document.getElementById('signupForm');
+    const errorEl = document.getElementById('authError');
+
+    const merchantFields = document.getElementById('merchantFields');
+    const selectedType = () => form.querySelector('input[name="accountType"]:checked').value;
+    function syncType() {
+      const isMerchant = selectedType() === 'merchant';
+      merchantFields.style.display = isMerchant ? '' : 'none';
+      document.getElementById('businessName').required = isMerchant;
+      document.getElementById('location').required = isMerchant;
+      document.getElementById('phone').required = isMerchant;
+      document.getElementById('phoneLabel').textContent = isMerchant ? t('au_phone_req') : t('au_phone_opt');
+      document.getElementById('phoneHint').textContent = isMerchant ? t('au_phone_hint_req') : t('au_phone_hint_opt');
+    }
+    // Called by i18n.js when the visitor picks another language.
+    function onPageLanguage() { syncType(); }
+    form.querySelectorAll('input[name="accountType"]').forEach(r => r.addEventListener('change', syncType));
+    if (new URLSearchParams(window.location.search).get('type') === 'merchant') {
+      form.querySelector('input[value="merchant"]').checked = true;
+    }
+    syncType();
+
+    // Explain why the form can't be sent: a red note under the box that needs fixing,
+    // plus the same message right above the Create Account button.
+    const submitError = document.getElementById('submitError');
+    const createBtn = document.getElementById('createBtn');
+    function clearErrors() {
+      errorEl.classList.remove('visible');
+      submitError.classList.remove('visible');
+      form.querySelectorAll('.field-invalid').forEach(el => el.classList.remove('field-invalid'));
+      form.querySelectorAll('.field-error').forEach(el => el.remove());
+    }
+    function showError(message, input) {
+      submitError.textContent = message;
+      submitError.classList.add('visible');
+      if (input) {
+        input.classList.add('field-invalid');
+        const note = document.createElement('p');
+        note.className = 'field-error';
+        note.textContent = message;
+        input.closest('.form-field').appendChild(note);
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+    function checkForm() {
+      const $ = (id) => document.getElementById(id);
+      const isArtisan = selectedType() === 'merchant';
+      if (!$('fullName').value.trim()) return [t('au_err_name'), $('fullName')];
+      const email = $('email').value.trim();
+      if (!email) return [t('au_err_email_empty'), $('email')];
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return [t('au_err_email_bad'), $('email')];
+      if ($('password').value.length < 8) return [t('au_err_pw_short'), $('password')];
+      if (isArtisan && !$('phone').value.trim()) return [t('au_err_phone'), $('phone')];
+      if (isArtisan && !$('businessName').value.trim()) return [t('au_err_business'), $('businessName')];
+      if (isArtisan && !$('location').value.trim()) return [t('au_err_location'), $('location')];
+      return null;
+    }
+    form.addEventListener('input', (e) => {
+      if (e.target.classList.contains('field-invalid')) {
+        e.target.classList.remove('field-invalid');
+        const note = e.target.closest('.form-field')?.querySelector('.field-error');
+        if (note) note.remove();
+        submitError.classList.remove('visible');
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+      const problem = checkForm();
+      if (problem) { showError(problem[0], problem[1]); return; }
+
+      const full_name = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      const account_type = selectedType();
+      const body = { full_name, email, password, account_type };
+      body.phone = document.getElementById('phone').value.trim();
+      if (account_type === 'merchant') {
+        body.business_name = document.getElementById('businessName').value.trim();
+        body.location = document.getElementById('location').value.trim();
+        body.bio = document.getElementById('bio').value.trim();
+      }
+
+      createBtn.disabled = true;
+      createBtn.textContent = t('au_creating');
+      try {
+        const data = await apiFetch('/auth/signup', { method: 'POST', body: JSON.stringify(body) });
+        // The account exists but isn't usable yet: ask for the 6-digit code we just emailed.
+        showEmailCodeStep({
+          card: form.closest('.auth-card'),
+          email: data.email,
+          wait: data.wait,
+          note: data.code_sent ? '' : (data.message ? tServer(data.message) : t('au_err_email_not_sent')),
+          onVerified: ({ token, user }) => {
+            Auth.setSession(token, user);
+            const params = new URLSearchParams(window.location.search);
+            const redirect = params.get('redirect');
+            window.location.href = user.role === 'merchant' ? 'merchant.html' : (/^[A-Za-z0-9_-]+\.html(\?[^\s]*)?$/.test(redirect || '') ? redirect : 'index.html');
+          }
+        });
+      } catch (err) {
+        const msg = /failed to fetch|network|load failed/i.test(err.message || '')
+          ? t('au_err_network')
+          : tServer(err.message);
+        showError(msg);
+      } finally {
+        createBtn.disabled = false;
+        createBtn.textContent = t('au_create_btn');
+      }
+    });
+  </script>
+</body>
+</html>

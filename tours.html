@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Tours — EthiopiaTravelers</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261211a">
+  <script src="theme.js?v=20261202b"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <nav class="container">
+      <div class="logo"><a href="index.html">Ethiopia<span>Travelers</span></a></div>
+      <ul class="nav-links">
+        <li><a href="about.html" data-i18n="nav_about">About</a></li>
+        <li><a href="tours.html" data-i18n="nav_tours">Tours</a></li>
+        <li><a href="magazine.html" data-i18n="nav_magazine">Magazine</a></li>
+        <li><a href="shop.html" data-i18n="nav_shop">Shop</a></li>
+        <li><a href="contact.html" data-i18n="nav_contact">Contact</a></li>
+      </ul>
+      <div class="nav-right">
+      <div class="lang-switcher" id="langSwitcher">
+          <button class="lang-toggle" id="langToggle" type="button" aria-haspopup="true" aria-expanded="false">
+            <span id="langToggleLabel">EN</span>
+            <svg class="lang-caret" viewBox="0 0 12 8" width="10" height="7" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lang-menu" id="langMenu">
+            <button class="lang-btn" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="es">Español</button>
+            <button class="lang-btn" data-lang="de">Deutsch</button>
+            <button class="lang-btn" data-lang="ar">العربية</button>
+            <button class="lang-btn" data-lang="am">አማርኛ</button>
+          </div>
+        </div>
+        <div class="account-nav" id="accountNavSlot"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- PAGE INTRO — title on the left, upcoming dated trips (if any) beside it -->
+  <section class="contact-hero tours-hero">
+    <div class="container tours-hero-grid" id="toursHeroGrid">
+      <div class="tours-hero-text">
+        <h1 data-i18n="tours_page_title">Our Tours</h1>
+        <p data-i18n="tours_page_subtitle">Five routes across Ethiopia's most striking regions. Every trip is guided personally and can be adjusted to your pace, dates, and group size.</p>
+      </div>
+      <aside class="tours-hero-upcoming" id="upcomingSection" hidden>
+        <div class="upcoming-head"><span class="about-label">Book now</span><h2>Upcoming trips</h2></div>
+        <div class="upcoming-grid" id="upcomingList"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TOUR LIST — loaded from the API so admin edits show up here -->
+  <section class="tours-list-section">
+    <div class="container tour-list" id="tourListContainer">
+      <p style="color: var(--stone-dim);">Loading tours...</p>
+    </div>
+  </section>
+
+  <!-- THINGS TO DO (regions) -->
+  <section class="tours things-to-do" id="things-to-do">
+    <div class="container">
+      <div class="section-head" id="thingsHead">
+        <div class="about-label" data-i18n="nav_gallery">Things To Do</div>
+        <h2 data-i18n="gallery_page_title">Things To Do</h2>
+        <p data-i18n="gallery_page_subtitle">Ethiopia is nine regions and one federal capital, each with its own landscape, history, and pace. Pick a region to start exploring.</p>
+      </div>
+      <!-- Region cards: drawn by things-render.js (edit them in Admin Dashboard → Things To Do) -->
+      <div class="tour-grid region-grid" id="regionGrid"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-grid">
+      <div class="logo">Ethiopia<span>Travelers</span></div>
+      <p data-i18n="footer_location">Addis Ababa, Ethiopia · hello@ethiopiatravelers.com</p>
+      <p>&copy; 2026 EthiopiaTravelers</p>
+    </div>
+  </footer>
+
+  <script src="api-client.js?v=20261209b"></script>
+  <script src="translations.js?v=20261202b"></script>
+  <script src="things-defaults.js?v=20261211a"></script>
+  <script src="things-render.js?v=20261211a"></script>
+  <script src="i18n.js?v=20261211a"></script>
+  <script src="lightbox.js?v=20261202b"></script>
+  <script src="carousel.js?v=20261202b"></script>
+  <script>
+    // Fetch tours from the API and render them into the tour list.
+    let GALLERIES = [];
+    const birr = n => 'Br ' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    function showUpcoming(upcoming) {
+        if (upcoming.length) {
+          const cover = t => t.image_url || ((t.media || []).find(m => m.kind === 'image') || {}).url;
+          document.getElementById('upcomingList').innerHTML = upcoming.map(t => {
+            const img = cover(t);
+            return `<article class="upcoming-card">
+              <div class="upcoming-visual ${img ? 'has-img' : ''}">${img ? `<img src="${esc(imgUrl(img))}" alt="${esc(t.title)}" loading="lazy">` : ''}</div>
+              <div class="upcoming-body">
+                <div class="upcoming-toprow">
+                  <div class="upcoming-titles">
+                    <div class="tour-tag">${esc(t.tag)}</div>
+                    <h3>${esc(t.title)}</h3>
+                    <p class="upcoming-meta">${esc(t.duration)} · ${esc(t.pace)}</p>
+                  </div>
+                  <span class="upcoming-date">${esc(tripDates(t.trip_start, t.trip_end))}<small>${esc(tripDatesEth(t.trip_start, t.trip_end))}</small></span>
+                </div>
+                <p class="upcoming-desc desc-clamp">${esc(t.description)}</p>
+                <div class="trip-prices">${t.price_single != null ? `<span><strong>${birr(t.price_single)}</strong> per person</span>` : ''}${t.price_couple != null ? `<span><strong>${birr(t.price_couple)}</strong> per couple</span>` : ''}</div>
+                <div class="upcoming-actions">${t.bookable ? `<a href="book.html?tour=${t.id}" class="btn btn-primary">Continue to booking</a>` : '<span class="upcoming-closed">Booking closed</span>'}<a href="contact.html?tour=${encodeURIComponent(t.slug)}" class="btn btn-ghost">Ask a question</a></div>
+              </div></article>`;
+          }).join('');
+          document.getElementById('upcomingSection').hidden = false;
+          addReadMore(document.getElementById('upcomingSection'));
+          document.getElementById('toursHeroGrid').classList.add('has-upcoming');
+        }
+    }
+    // Long descriptions show only the first few lines, with a "Read more" button to open the rest.
+    // The button is only added when the text is actually longer than that.
+    function addReadMore(root) {
+      root.querySelectorAll('.desc-clamp:not([data-rm])').forEach(p => {
+        p.dataset.rm = '1';
+        if (p.scrollHeight <= p.clientHeight + 4) { p.classList.add('short'); return; }
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'read-more-btn';
+        btn.textContent = 'Read more';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.addEventListener('click', () => {
+          const open = p.classList.toggle('open');
+          btn.textContent = open ? 'Show less' : 'Read more';
+          btn.setAttribute('aria-expanded', String(open));
+          if (!open) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        });
+        p.after(btn);
+      });
+    }
+    async function loadTourList() {
+      const container = document.getElementById('tourListContainer');
+      try {
+        const all = (await apiFetch('/tours')).tours;
+        const dated = all.filter(t => t.trip_start && !t.expired);          // upcoming trips (shown under the title)
+        const data = { tours: all.filter(t => !t.trip_start) };            // ordinary tours (enquiry only)
+        showUpcoming(dated);
+        if (data.tours.length === 0) {
+          container.innerHTML = '<p style="color: var(--stone-dim);">No tours published yet — add some from the admin panel.</p>';
+          return;
+        }
+        // Each tour's gallery = its main photo first, then the extra photos and videos the admin added.
+        GALLERIES = data.tours.map(t => {
+          const list = [];
+          if (t.image_url) list.push({ kind: 'image', url: t.image_url, alt: t.title });
+          (t.media || []).forEach(m => list.push({ ...m, alt: t.title }));
+          return list;
+        });
+        container.innerHTML = data.tours.map((t, ti) => {
+          const g = GALLERIES[ti];
+          const visual = carouselHtml(g, t.title, ti);
+          return `
+          <div class="tour-item" id="${esc(t.slug)}">
+            <div class="tour-item-media">${visual}</div>
+            <div class="tour-item-body">
+              <div class="tour-tag">${esc(t.tag)}</div>
+              <h2>${esc(t.title)}</h2>
+              <div class="tour-meta">
+                <span>${esc(t.duration)}</span><span>·</span><span>${esc(t.pace)}</span><span>·</span><span>${esc(t.group_size)}</span>
+              </div>
+              <p class="desc-clamp">${esc(t.description)}</p>
+              ${t.trip_start ? `<div class="trip-box">
+                <div class="trip-date">📅 ${esc(tripDates(t.trip_start, t.trip_end))} <span class="eth-date">· ${esc(tripDatesEth(t.trip_start, t.trip_end))}</span></div>
+                <div class="trip-prices">${t.price_single != null ? `<span><strong>${birr(t.price_single)}</strong> per person</span>` : ''}${t.price_couple != null ? `<span><strong>${birr(t.price_couple)}</strong> per couple</span>` : ''}</div>
+                ${!t.bookable ? '<div class="trip-seats">Booking closed</div>' : ''}
+              </div>` : ''}
+              ${t.bookable ? `<a href="book.html?tour=${t.id}" class="btn btn-primary">Continue to booking</a> <a href="contact.html?tour=${encodeURIComponent(t.slug)}" class="btn btn-ghost">Ask a question</a>`
+                : `<a href="contact.html?tour=${encodeURIComponent(t.slug)}" class="btn btn-primary">${t.trip_start ? 'Ask about this trip' : 'Enquire About This Tour'}</a>`}
+            </div>
+          </div>`;
+        }).join('');
+        initCarousels(container, GALLERIES);
+        addReadMore(document);
+        scrollToLinkedTour();
+
+      } catch (err) {
+        container.innerHTML = `<p style="color: var(--stone-dim);">Couldn't load tours right now (${err.message}). Is the backend running?</p>`;
+      }
+    }
+    // Home page "Learn more" links open tours.html#<slug> (e.g. #lalibela).
+    // The tours are drawn after the page loads, so jump to that tour once it exists,
+    // leaving room for the sticky header, and give it a short gold highlight.
+    function scrollToLinkedTour() {
+      const slug = decodeURIComponent(location.hash.slice(1));
+      if (!slug) return;
+      const el = document.getElementById(slug);
+      if (!el || !el.classList.contains('tour-item')) return;
+      const header = document.querySelector('header');
+      const offset = (header ? header.offsetHeight : 0) + 16;
+      const go = (behavior) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior });
+      setTimeout(() => {
+        go('smooth');
+        // Photos and scroll animations can shift the page a little; line it up again once settled.
+        setTimeout(() => { if (Math.abs(el.getBoundingClientRect().top - offset) > 8) go('smooth'); }, 900);
+        el.classList.add('tour-linked');
+        setTimeout(() => el.classList.remove('tour-linked'), 2200);
+      }, 150);
+    }
+    loadTourList();
+  </script>
+  <style>
+    .tour-item { outline: 3px solid transparent; outline-offset: 14px; border-radius: 6px; transition: outline-color .6s ease; }
+    .tour-item.tour-linked { outline-color: var(--sulfur); }
+  </style>
+</body>
+</html>

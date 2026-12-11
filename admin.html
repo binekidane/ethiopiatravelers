@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — EthiopiaTravelers</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261211a">
+  <script src="theme.js?v=20261202b"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <nav class="container">
+      <div class="logo"><a href="index.html">Ethiopia<span>Travelers</span></a></div>
+      <ul class="nav-links">
+        <li><a href="index.html" target="_blank" rel="noopener">View Live Site ↗</a></li>
+        <li><a href="account.html">Change Password</a></li>
+      </ul>
+      <div class="nav-right">
+      <div class="account-nav" id="accountNavSlot"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- SHOWN IF NOT LOGGED IN AS ADMIN -->
+  <div class="container" id="adminGateWrap" style="display:none;">
+    <div class="admin-gate">
+      <h1>Admins Only</h1>
+      <p id="adminGateMessage">You need to log in with an admin account to view this page.</p>
+      <a href="login.html?redirect=admin.html" class="btn btn-primary">Log In</a>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD (shown once verified) -->
+  <div class="container admin-shell" id="adminShell" style="display:none;">
+
+    <div class="admin-header">
+      <div>
+        <h1>Site Admin</h1>
+        <p>Manage your shop, tours, Things To Do, magazine, Home and About pages, site appearance, users, trip requests and inquiries.</p>
+      </div>
+    </div>
+
+    <div class="admin-tabs" id="adminTabs">
+      <button class="admin-tab active" data-panel="panel-overview">Overview</button>
+      <button class="admin-tab" data-panel="panel-shop">Shop<span class="tab-badge" id="shopBadge" style="display:none;"></span></button>
+      <button class="admin-tab" data-panel="panel-merchants">Merchants<span class="tab-badge" id="merchantBadge" style="display:none;"></span></button>
+      <button class="admin-tab" data-panel="panel-tours">Tours</button>
+      <button class="admin-tab" data-panel="panel-magazine">Magazine</button>
+      <button class="admin-tab" data-panel="panel-home">Home Page</button>
+      <button class="admin-tab" data-panel="panel-things">Things To Do</button>
+      <button class="admin-tab" data-panel="panel-about">About Page</button>
+      <button class="admin-tab" data-panel="panel-settings">Site Appearance</button>
+      <button class="admin-tab" data-panel="panel-users">Users</button>
+      <button class="admin-tab" data-panel="panel-requests">Trip Requests<span class="tab-badge" id="requestBadge" style="display:none;"></span></button>
+      <button class="admin-tab" data-panel="panel-bookings">Bookings<span class="tab-badge" id="bookingBadge" style="display:none;"></span></button>
+      <button class="admin-tab" data-panel="panel-payment">Payment</button>
+      <button class="admin-tab" data-panel="panel-orders">Orders<span class="tab-badge" id="orderBadge" style="display:none;"></span></button>
+      <button class="admin-tab" data-panel="panel-inquiries">Shop Inquiries<span class="tab-badge" id="inquiryBadge" style="display:none;"></span></button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="admin-panel active" id="panel-overview">
+      <div class="quick-actions">
+        <button class="btn btn-primary" id="quickAddProduct">+ Add Product</button>
+        <button class="btn btn-primary" id="quickAddTour">+ Add Tour</button>
+        <button class="btn btn-primary" id="quickAddPost">+ Write Post</button>
+      </div>
+      <div class="stat-grid" id="statGrid"><!-- filled by admin.js --></div>
+      <div class="overview-cols">
+        <div class="overview-box">
+          <h3>Newest shop inquiries</h3>
+          <div id="recentInquiries"></div>
+        </div>
+        <div class="overview-box">
+          <h3>Newest sign-ups</h3>
+          <div id="recentUsers"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHOP -->
+    <div class="admin-panel" id="panel-shop">
+      <div class="admin-toolbar">
+        <h2>Shop products</h2>
+        <span><button class="btn btn-ghost" id="manageCatsBtn">Manage categories</button> <button class="btn btn-primary" id="addShopBtn">+ Add Product</button></span>
+      </div>
+      <div id="shopTable"></div>
+    </div>
+
+    <!-- MERCHANTS -->
+    <div class="admin-panel" id="panel-merchants">
+      <div class="admin-toolbar"><h2>Merchants</h2><span></span></div>
+      <p class="panel-note">Ethiopian artisans who signed up to sell. Give a merchant the <strong>✓ Verified</strong> badge once you have checked them — their approved products then appear in the shop. Every product still needs your approval in the <strong>Shop</strong> tab.</p>
+      <div id="merchantsTable"></div>
+    </div>
+
+    <!-- TOURS -->
+    <div class="admin-panel" id="panel-tours">
+      <div class="admin-toolbar">
+        <h2>Tours</h2>
+        <button class="btn btn-primary" id="addTourBtn">+ Add Tour</button>
+      </div>
+      <p class="sub-note">Ordinary tours: visitors read the details and send an enquiry, and you arrange the dates with them.</p>
+      <div id="toursTable"></div>
+      <div class="admin-toolbar" style="margin-top:36px">
+        <h2>Upcoming trips</h2>
+        <button class="btn btn-primary" id="addTripBtn">+ Add Upcoming Trip</button>
+      </div>
+      <p class="sub-note">Trips on a set date with a set price: visitors register and pay online. They disappear from the Tours page after the last day.</p>
+      <div id="tripsTable"></div>
+    </div>
+
+    <!-- PAYMENT -->
+    <div class="admin-panel" id="panel-payment">
+      <div class="admin-toolbar"><h2>Payment details</h2></div>
+      <p class="sub-note">Add every bank account and mobile banking number you accept. Customers see them <strong>all together</strong> as soon as they choose "Bank transfer / mobile banking" when booking a trip or checking out the shop.</p>
+      <div id="payList" class="pay-admin-list"></div>
+      <form id="payForm" class="pay-admin-form">
+        <h3>Add an account</h3>
+        <div class="pay-admin-row">
+          <select id="payType"><option value="bank">Bank account</option><option value="mobile">Mobile banking (Telebirr, CBE Birr…)</option></select>
+          <input type="text" id="payProvider" placeholder="Bank or service, e.g. Commercial Bank of Ethiopia / Telebirr" maxlength="100" required>
+        </div>
+        <div class="pay-admin-row">
+          <input type="text" id="payHolder" placeholder="Account holder name" maxlength="100">
+          <input type="text" id="payNumber" placeholder="Account number or phone number" maxlength="60" required>
+        </div>
+        <button class="btn btn-ghost" type="submit">+ Add to list</button>
+      </form>
+      <div class="form-field" style="margin-top:20px;max-width:560px;">
+        <label for="payInstructions">Extra instructions for customers (optional)</label>
+        <textarea id="payInstructions" rows="2" maxlength="600" placeholder="e.g. Write your booking or order number in the payment note."></textarea>
+      </div>
+      <button class="btn btn-primary" id="paySave" type="button">Save payment details</button>
+      <p class="hint">Card payments are not switched on yet; the card option is shown greyed out on the booking and checkout pages.</p>
+    </div>
+
+    <!-- MAGAZINE -->
+    <div class="admin-panel" id="panel-magazine">
+      <div class="admin-toolbar">
+        <h2>Magazine posts</h2>
+        <button class="btn btn-primary" id="addPostBtn">+ Add Post</button>
+      </div>
+      <div id="magazineTable"></div>
+    </div>
+
+    <!-- ABOUT PAGE -->
+    <!-- HOME PAGE ("Who We Are" section) -->
+    <div class="admin-panel" id="panel-home">
+      <div id="homeEditor" class="about-editor"></div>
+    </div>
+
+    <!-- THINGS TO DO (regions on the Tours page + region pages) -->
+    <div class="admin-panel" id="panel-things">
+      <div id="thingsEditor" class="about-editor"></div>
+    </div>
+
+    <div class="admin-panel" id="panel-about">
+      <div id="aboutEditor" class="about-editor"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="admin-panel" id="panel-settings">
+      <form id="settingsForm" style="max-width: 560px;">
+        <div class="form-field">
+          <label for="set_hero_title">Homepage Hero Title</label>
+          <input type="text" id="set_hero_title">
+        </div>
+        <div class="form-field">
+          <label for="set_hero_subtitle">Homepage Hero Subtitle</label>
+          <textarea id="set_hero_subtitle" rows="3"></textarea>
+        </div>
+        <div class="form-field">
+          <label>Logo</label>
+          <div class="logo-pickers" id="logoPickers"></div>
+          <p class="hint">Use a PNG, JPG or WEBP — a transparent background works best. Your Ethiopia Travelers logo is already built in. Upload a picture here only if you want to replace it in the header, footer and browser tab. If you add only the dark-mode logo, it is used in light mode too.</p>
+        </div>
+        <div class="form-field">
+          <label for="set_accent_color">Accent Color (buttons, highlights, logo)</label>
+          <input type="color" id="set_accent_color" style="height:44px; padding:4px;">
+        </div>
+        <div class="form-field">
+          <label for="set_contact_email">Contact Email (contact page + footer)</label>
+          <input type="email" id="set_contact_email">
+        </div>
+        <div class="form-field">
+          <label for="set_contact_phone">Contact Phone (contact page)</label>
+          <input type="text" id="set_contact_phone">
+        </div>
+        <div class="form-field">
+          <label for="set_delivery_fee_addis">Delivery fee inside Addis Ababa (birr)</label>
+          <input type="number" id="set_delivery_fee_addis" min="0" step="1" placeholder="600">
+          <p class="hint">Added to the total for orders delivered in Addis Ababa. For other towns and other countries your team confirms the fee on each order (Admin → Orders).</p>
+        </div>
+        <div class="form-field">
+          <label>Social media links (contact page icons)</label>
+          <input type="text" id="set_social_tiktok" placeholder="TikTok — https://www.tiktok.com/@yourname" style="margin-bottom:8px;">
+          <input type="text" id="set_social_instagram" placeholder="Instagram — https://www.instagram.com/yourname" style="margin-bottom:8px;">
+          <input type="text" id="set_social_youtube" placeholder="YouTube — https://www.youtube.com/@yourchannel">
+          <p class="hint">An icon appears on the contact page only when you add its link. Leave a box empty to hide that icon.</p>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+      </form>
+      <p style="color: var(--stone-dim); font-size: 0.85rem; max-width: 560px; margin-top: 18px; line-height: 1.6;">
+        Changes appear on the live site right after saving. The hero title and subtitle you type here
+        show when the site is in <strong>English</strong>; Spanish, German and Arabic keep their built-in
+        translations. Pick an accent color that stays readable on a dark background.
+      </p>
+    </div>
+
+    <!-- USERS -->
+    <div class="admin-panel" id="panel-users">
+      <div class="admin-toolbar"><h2>Users</h2><span></span></div>
+      <div id="usersTable"></div>
+    </div>
+
+    <!-- BOOKINGS -->
+    <div class="admin-panel" id="panel-bookings">
+      <div class="admin-toolbar"><h2>Trip bookings</h2><span></span></div>
+      <p class="panel-note" style="margin:0 0 14px;">These are travellers who booked a dated trip. When they pay by transfer they upload a receipt and the booking shows <strong>Payment sent</strong>. Click <strong>View receipt</strong>, check your account, then set the status to <strong>Paid — confirmed</strong>. Cancelling releases their places.</p>
+      <div id="bookingsTable"></div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="admin-panel" id="panel-orders">
+      <div class="admin-toolbar"><h2>Orders</h2><span></span></div>
+      <p class="panel-note" style="margin:0 0 14px;">When a customer pays by transfer they enter their reference and the order shows <strong>Payment sent</strong>. Check your bank or mobile-money account, click <strong>View receipt</strong> to see the customer's receipt, check your account, then set the status to <strong>Paid</strong>. For deliveries outside Addis Ababa, type the delivery fee in the <strong>Delivery fee</strong> box after talking to the customer — only then can they pay — the seller then sees the delivery details. Cancelling an order puts the items back in stock.</p>
+      <div id="ordersTable"></div>
+    </div>
+
+    <!-- INQUIRIES -->
+    <!-- TRIP REQUESTS (Contact page form) -->
+    <div class="admin-panel" id="panel-requests">
+      <div class="admin-toolbar"><h2>Trip requests</h2><span class="sub-note">Sent from the Contact page. Each one is also emailed to your inbox.</span></div>
+      <div id="requestsTable"></div>
+    </div>
+
+    <div class="admin-panel" id="panel-inquiries">
+      <div class="admin-toolbar"><h2>Shop inquiries</h2><span></span></div>
+      <div id="inquiriesTable"></div>
+    </div>
+
+  </div>
+
+  <!-- GENERIC MODAL (reused for add/edit forms) -->
+  <div class="admin-modal-overlay" id="modalOverlay">
+    <div class="admin-modal" id="modalContent"><!-- injected by admin.js --></div>
+  </div>
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="api-client.js?v=20261209b"></script>
+  <script src="ui-kit.js?v=20261202b"></script>
+  <script src="admin-article.js?v=20261202b"></script>
+  <script src="admin-about.js?v=20261202b"></script>
+  <script src="translations.js?v=20261202b"></script>
+  <script src="admin-home.js?v=20261209a"></script>
+  <script src="things-defaults.js?v=20261211a"></script>
+  <script src="admin-things.js?v=20261211a"></script>
+  <script src="admin.js?v=20261211a"></script>
+</body>
+</html>

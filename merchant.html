@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Shop — EthiopiaTravelers</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261209b">
+  <script src="theme.js?v=20261202b"></script>
+  <style>
+    /* English / አማርኛ switch at the top of the artisan dashboard */
+    .dash-lang { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; overflow: hidden; }
+    .dash-lang button { background: none; border: 0; color: inherit; font: inherit; font-size: .85rem; font-weight: 600; padding: 7px 12px; cursor: pointer; }
+    .dash-lang button + button { border-left: 1px solid var(--line-strong); }
+    .dash-lang button[aria-pressed="true"] { background: var(--sulfur); color: #1b1a14; }
+    @media (max-width: 520px) { .dash-lang button { padding: 6px 9px; font-size: .8rem; } }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <nav class="container">
+      <div class="logo"><a href="index.html">Ethiopia<span>Travelers</span></a></div>
+      <ul class="nav-links">
+        <li><a href="shop.html" data-t>Visit the Shop</a></li>
+        <li><a href="account.html" data-t>Change Password</a></li>
+      </ul>
+      <div class="nav-right">
+      <!-- Language switch for this dashboard: English or Amharic -->
+      <div class="dash-lang" role="group" aria-label="Language / ቋንቋ">
+        <button type="button" data-dash-lang="en">English</button>
+        <button type="button" data-dash-lang="am">አማርኛ</button>
+      </div>
+      <div class="account-nav" id="accountNavSlot"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- SHOWN IF NOT LOGGED IN AS A MERCHANT -->
+  <div class="container" id="adminGateWrap" style="display:none;">
+    <div class="admin-gate">
+      <h1 data-t>Merchants Only</h1>
+      <p id="adminGateMessage">Log in with your merchant account to manage your products.</p>
+      <a href="login.html?redirect=merchant.html" class="btn btn-primary" data-t>Log In</a>
+      <p style="margin-top:18px; font-size:0.9rem;"><span data-t>New here?</span> <a href="signup.html?type=merchant" style="color:var(--sulfur); font-weight:600;" data-t>Register as a merchant</a></p>
+    </div>
+  </div>
+
+  <!-- MERCHANT DASHBOARD -->
+  <div class="container admin-shell" id="adminShell" style="display:none;">
+
+    <div class="admin-header">
+      <div>
+        <h1 id="shopName">My Shop</h1>
+        <p data-t>Add your products and photos. Our team reviews every product before it appears in the shop.</p>
+      </div>
+    </div>
+
+    <div id="statusBanner"></div>
+
+    <div class="phone-card" id="phoneCard" style="display:none;">
+      <h3 data-t>Confirm your phone number</h3>
+      <p id="phoneCardText" data-t>We'll text a 6-digit code to confirm your number is real.</p>
+      <form id="phoneForm" class="phone-form" autocomplete="off">
+        <input type="text" id="phoneCode" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6-digit code" aria-label="6-digit code" data-t-ph="6-digit code">
+        <button type="submit" class="btn btn-primary" id="phoneVerifyBtn" data-t>Confirm</button>
+        <button type="button" class="btn-ghost" id="phoneSendBtn" data-t>Send code</button>
+      </form>
+      <p class="phone-msg" id="phoneMsg"></p>
+    </div>
+
+    <div class="admin-tabs" id="adminTabs">
+      <button class="admin-tab active" data-panel="panel-products" data-t>My Products</button>
+      <button class="admin-tab" data-panel="panel-orders"><span data-t>Orders</span><span class="tab-badge" id="ordersBadge" style="display:none;"></span></button>
+      <button class="admin-tab" data-panel="panel-profile" data-t>Shop Details</button>
+    </div>
+
+    <div class="admin-panel active" id="panel-products">
+      <div class="admin-toolbar">
+        <h2 data-t>My products</h2>
+        <button class="btn btn-primary" id="addProductBtn" data-t>+ Add Product</button>
+      </div>
+      <div id="productsTable"></div>
+      <p class="panel-note" style="margin-top:16px;" data-t>Photos are shown in a 4:3 frame: your <strong>whole picture is always visible</strong> — never stretched or cut off. For the neatest result, photograph the product centred on a plain background.</p>
+      <p class="panel-note" style="margin-top:8px;" data-t>A product goes live once <strong>you are verified</strong> and <strong>it is approved</strong>. If you change a product's title, price, photo or text, it is reviewed again. Switching "in stock" on or off does not need a new review.</p>
+    </div>
+
+    <div class="admin-panel" id="panel-orders">
+      <div class="admin-toolbar"><h2 data-t>Orders to deliver</h2><span></span></div>
+      <p class="panel-note" style="margin:0 0 14px;" data-t>Orders appear here once the customer's payment has been confirmed by our team. Contact the customer on the phone number shown and deliver to the address. Only your own items are listed.</p>
+      <div id="ordersList"></div>
+    </div>
+
+    <div class="admin-panel" id="panel-profile">
+      <form id="profileForm" class="merchant-profile">
+        <div class="form-field">
+          <label for="p_business_name" data-t>Shop / Business Name</label>
+          <input type="text" id="p_business_name" maxlength="80" required>
+          <p class="field-hint" data-t>Changing the name asks our team to verify your shop again.</p>
+        </div>
+        <div class="form-field">
+          <label for="p_location" data-t>Town or Region</label>
+          <input type="text" id="p_location" maxlength="80" required>
+        </div>
+        <div class="form-field">
+          <label for="p_phone" data-t>Phone</label>
+          <input type="tel" id="p_phone" maxlength="40" inputmode="tel" required>
+          <p class="field-hint" id="p_phone_hint" data-t>Changing your number means confirming the new one by text, and asks our team to verify your shop again.</p>
+        </div>
+        <div class="form-field">
+          <label for="p_bio" data-t>About your craft</label>
+          <textarea id="p_bio" rows="4" maxlength="600"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" data-t>Save Details</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- GENERIC MODAL -->
+  <div class="admin-modal-overlay" id="modalOverlay">
+    <div class="admin-modal" id="modalContent"></div>
+  </div>
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="api-client.js?v=20261209b"></script>
+  <script src="ui-kit.js?v=20261211a"></script>
+  <script src="merchant-am.js?v=20261211a"></script>
+  <script src="merchant.js?v=20261211a"></script>
+</body>
+</html>

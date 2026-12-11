@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop — EthiopiaTravelers</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261209f">
+  <script src="theme.js?v=20261202b"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <nav class="container">
+      <div class="logo"><a href="index.html">Ethiopia<span>Travelers</span></a></div>
+      <ul class="nav-links">
+        <li><a href="about.html" data-i18n="nav_about">About</a></li>
+        <li><a href="tours.html" data-i18n="nav_tours">Tours</a></li>
+        <li><a href="magazine.html" data-i18n="nav_magazine">Magazine</a></li>
+        <li><a href="shop.html" data-i18n="nav_shop">Shop</a></li>
+        <li><a href="contact.html" data-i18n="nav_contact">Contact</a></li>
+      </ul>
+      <div class="nav-right">
+      <div class="lang-switcher" id="langSwitcher">
+          <button class="lang-toggle" id="langToggle" type="button" aria-haspopup="true" aria-expanded="false">
+            <span id="langToggleLabel">EN</span>
+            <svg class="lang-caret" viewBox="0 0 12 8" width="10" height="7" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lang-menu" id="langMenu">
+            <button class="lang-btn" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="es">Español</button>
+            <button class="lang-btn" data-lang="de">Deutsch</button>
+            <button class="lang-btn" data-lang="ar">العربية</button>
+            <button class="lang-btn" data-lang="am">አማርኛ</button>
+          </div>
+        </div>
+        <div class="account-nav" id="accountNavSlot"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- PAGE INTRO -->
+  <section class="contact-hero">
+    <div class="container">
+      <h1>Ethiopian Antiques</h1>
+      <p>Hand-selected pieces sourced directly from families and artisans across the regions we guide — coffee ware, textiles, jewelry, and religious art with real history behind them.</p>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section class="tours">
+    <div class="container">
+
+      <div class="shop-toolbar">
+        <div class="shop-filter-group" id="categoryFilters">
+          <!-- category drop-down injected by JS -->
+        </div>
+        <button class="cart-btn" id="cartToggle">
+          Cart <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+
+      <div class="tour-grid shop-grid" id="productGrid">
+        <!-- product cards injected by JS -->
+      </div>
+      <p id="shopStatus" style="color: var(--stone-dim); margin-top: 20px;"></p>
+
+    </div>
+  </section>
+
+  <!-- CART DRAWER -->
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <div class="cart-drawer" id="cartDrawer">
+    <div class="cart-drawer-header">
+      <h2>Your Cart</h2>
+      <button class="cart-drawer-close" id="cartClose" aria-label="Close cart">&times;</button>
+    </div>
+    <div class="cart-drawer-items" id="cartItems">
+      <div class="cart-empty">Your cart is empty.</div>
+    </div>
+    <div class="cart-drawer-footer">
+      <div class="cart-total">
+        <span>Estimated Total</span>
+        <span class="value" id="cartTotal">Br 0</span>
+      </div>
+      <a class="btn btn-primary submit-btn" id="goCheckout" href="checkout.html" style="width:100%; justify-content:center; display:flex;">Continue to Checkout</a>
+      <button type="button" class="btn-ghost" id="keepShopping" style="width:100%; margin-top:10px;">Add more items</button>
+      <p style="font-size: 0.78rem; color: var(--stone-dim); margin-top: 10px;">Next you'll enter your delivery details and choose how to pay. Have a question first? <a href="#" id="checkoutBtn" style="text-decoration:underline;">Send us an inquiry instead</a>.</p>
+    </div>
+    <form class="checkout-form" id="checkoutForm">
+      <div class="form-field">
+        <label for="checkoutName">Full Name</label>
+        <input type="text" id="checkoutName" required>
+      </div>
+      <div class="form-field">
+        <label for="checkoutEmail">Email</label>
+        <input type="email" id="checkoutEmail" required>
+      </div>
+      <div class="form-field">
+        <label for="checkoutMessage">Message (optional)</label>
+        <textarea id="checkoutMessage" rows="3" placeholder="Shipping destination, questions, etc."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Send Inquiry</button>
+      <p class="auth-error" id="checkoutError"></p>
+      <p class="auth-success" id="checkoutSuccess"></p>
+    </form>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-grid">
+      <div class="logo">Ethiopia<span>Travelers</span></div>
+      <p data-i18n="footer_location">Addis Ababa, Ethiopia · hello@ethiopiatravelers.com</p>
+      <p>&copy; 2026 EthiopiaTravelers</p>
+    </div>
+  </footer>
+
+  <script src="api-client.js?v=20261209b"></script>
+  <script src="translations.js?v=20261202b"></script>
+  <script src="i18n.js?v=20261202b"></script>
+  <script src="lightbox.js?v=20261202b"></script>
+  <script src="carousel.js?v=20261202b"></script>
+  <script>
+    // Every price on the site is in Ethiopian birr.
+    const birr = n => 'Br ' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    let PRODUCTS = [];
+    let GALLERIES = [];
+    let activeCategory = 'all';
+    const CART_KEY = 'et_cart';
+
+    function getCart() {
+      try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; }
+      catch (e) { return []; }
+    }
+    function setCart(cart) {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      renderCart();
+    }
+    function addToCart(product) {
+      const cart = getCart();
+      const line = cart.find(i => i.id === product.id);
+      const max = Math.max(1, Number(product.stock_qty) || 1);
+      if (line) line.qty = Math.min(max, (line.qty || 1) + 1);
+      else cart.push({ id: product.id, title: product.title, price_etb: product.price_etb, qty: 1, max });
+      setCart(cart);
+    }
+    function changeQty(id, delta) {
+      const cart = getCart();
+      const line = cart.find(i => i.id === id);
+      if (!line) return;
+      line.qty = Math.max(1, Math.min(line.max || 99, (line.qty || 1) + delta));
+      setCart(cart);
+    }
+    function removeFromCart(id) {
+      setCart(getCart().filter(i => i.id !== id));
+    }
+
+    function renderCart() {
+      const cart = getCart();
+      document.getElementById('cartCount').textContent = cart.reduce((n, i) => n + (i.qty || 1), 0);
+
+      const itemsEl = document.getElementById('cartItems');
+      if (cart.length === 0) {
+        itemsEl.innerHTML = '<div class="cart-empty">Your cart is empty.</div>';
+      } else {
+        itemsEl.innerHTML = cart.map(item => `
+          <div class="cart-line">
+            <div>
+              <div class="cart-line-title">${esc(item.title)}</div>
+              <div class="qty-box" aria-label="Quantity">
+                <button type="button" data-qty="-1" data-id="${item.id}" aria-label="One less">−</button>
+                <span>${item.qty || 1}</span>
+                <button type="button" data-qty="1" data-id="${item.id}" aria-label="One more" ${(item.qty || 1) >= (item.max || 99) ? 'disabled' : ''}>+</button>
+              </div>
+              <button class="cart-line-remove" data-remove="${item.id}">Remove</button>
+            </div>
+            <div class="cart-line-price">${birr((Number(item.price_etb) || 0) * (item.qty || 1))}</div>
+          </div>
+        `).join('');
+        itemsEl.querySelectorAll('[data-qty]').forEach(btn => btn.addEventListener('click', () => changeQty(Number(btn.dataset.id), Number(btn.dataset.qty))));
+        itemsEl.querySelectorAll('[data-remove]').forEach(btn => {
+          btn.addEventListener('click', () => removeFromCart(Number(btn.dataset.remove)));
+        });
+      }
+
+      const total = cart.reduce((sum, i) => sum + (Number(i.price_etb) || 0) * (i.qty || 1), 0);
+      document.getElementById('cartTotal').textContent = birr(total);
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const filtered = activeCategory === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === activeCategory);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        document.getElementById('shopStatus').textContent = 'No items in this category right now.';
+        return;
+      }
+      document.getElementById('shopStatus').textContent = '';
+
+      GALLERIES = [];
+      grid.innerHTML = filtered.map(p => {
+        const photos = [p.image_url, ...(p.gallery || [])].filter(Boolean).map(url => ({ kind: 'image', url }));
+        const several = photos.length > 1;
+        if (several) GALLERIES.push(photos);
+        return `
+        <div class="product-card">
+          ${several ? `<div class="product-visual pv-multi">${carouselHtml(photos, p.title, GALLERIES.length - 1)}</div>` : `<div class="product-visual ${p.image_url ? 'has-image' : ''}" ${p.image_url ? `style="--bg:url('${esc(imgUrl(p.image_url))}')"` : ''}>${p.image_url
+            ? `<img src="${esc(imgUrl(p.image_url))}" alt="${esc(p.title)}" loading="lazy">`
+            : esc(p.image_note || 'Photo coming soon')}</div>`}
+          <div class="product-body">
+            <div class="tour-tag">${esc(p.category)}</div>
+            <h3>${esc(p.title)}</h3>
+            <p class="product-meta">${esc([p.era, p.origin].filter(Boolean).join(' · '))}</p>
+            <p class="product-desc">${esc(p.description || '')}</p>
+            ${p.merchant_name ? `<div class="seller-line">Sold by <strong>${esc(p.merchant_name)}</strong>${p.merchant_verified ? ' <span class="verified-pill" title="Verified by EthiopiaTravelers">✓ Verified</span>' : ''}${p.merchant_location ? `<span class="seller-loc"> · ${esc(p.merchant_location)}</span>` : ''}</div>` : ''}
+            <div class="product-price">${birr(p.price_etb)}</div>
+            <button class="btn btn-primary" data-add="${p.id}">Add to Cart</button>
+          </div>
+        </div>
+      `; }).join('');
+      initCarousels(grid, GALLERIES);
+
+      grid.querySelectorAll('[data-add]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const product = PRODUCTS.find(p => p.id === Number(btn.dataset.add));
+          addToCart(product);
+          openCart();
+        });
+      });
+    }
+
+    function renderCategoryFilters() {
+      const categories = [...new Set(PRODUCTS.map(p => p.category))].sort((a, b) => a.localeCompare(b));
+      const wrap = document.getElementById('categoryFilters');
+      if (activeCategory !== 'all' && !categories.includes(activeCategory)) activeCategory = 'all';
+      // Two controls: the "All" button, and a "Categories" list holding every other category.
+      wrap.innerHTML = `<button type="button" class="shop-filter-btn ${activeCategory === 'all' ? 'active' : ''}" id="catAll">All</button>
+        <select id="categorySelect" class="shop-category-select ${activeCategory !== 'all' ? 'active' : ''}" aria-label="Categories">
+          <option value="" ${activeCategory === 'all' ? 'selected' : ''}>Categories</option>
+          ${categories.map(c => `<option value="${esc(c)}" ${c === activeCategory ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+        </select>`;
+      const sel = document.getElementById('categorySelect'), allBtn = document.getElementById('catAll');
+      const sync = () => { allBtn.classList.toggle('active', activeCategory === 'all'); sel.classList.toggle('active', activeCategory !== 'all'); sel.value = activeCategory === 'all' ? '' : activeCategory; };
+      allBtn.addEventListener('click', () => { activeCategory = 'all'; sync(); renderProducts(); });
+      sel.addEventListener('change', () => { activeCategory = sel.value || 'all'; sync(); renderProducts(); });
+    }
+
+    async function loadProducts() {
+      try {
+        const data = await apiFetch('/shop');
+        PRODUCTS = data.items;
+        renderCategoryFilters();
+        renderProducts();
+      } catch (err) {
+        document.getElementById('shopStatus').textContent = err.message;
+      }
+    }
+
+    // --- Cart drawer open/close ---
+    const drawer = document.getElementById('cartDrawer');
+    const overlay = document.getElementById('cartOverlay');
+    function openCart() { drawer.classList.add('open'); overlay.classList.add('open'); }
+    function closeCart() {
+      drawer.classList.remove('open');
+      overlay.classList.remove('open');
+      document.getElementById('checkoutForm').classList.remove('visible');
+    }
+    document.getElementById('cartToggle').addEventListener('click', openCart);
+    document.getElementById('cartClose').addEventListener('click', closeCart);
+    overlay.addEventListener('click', closeCart);
+
+    // --- Checkout / inquiry ---
+    document.getElementById('keepShopping').addEventListener('click', closeCart);
+    document.getElementById('goCheckout').addEventListener('click', (e) => { if (getCart().length === 0) { e.preventDefault(); } });
+    document.getElementById('checkoutBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (getCart().length === 0) return;
+      const form = document.getElementById('checkoutForm');
+      form.classList.toggle('visible');
+      const user = Auth.getUser();
+      if (user) {
+        document.getElementById('checkoutName').value = user.full_name;
+        document.getElementById('checkoutEmail').value = user.email;
+      }
+    });
+
+    document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById('checkoutError');
+      const successEl = document.getElementById('checkoutSuccess');
+      errorEl.classList.remove('visible');
+      successEl.classList.remove('visible');
+
+      const name = document.getElementById('checkoutName').value.trim();
+      const email = document.getElementById('checkoutEmail').value.trim();
+      const message = document.getElementById('checkoutMessage').value.trim();
+      const items = getCart().map(i => ({ ...i, price_etb: i.price_etb }));
+
+      try {
+        await apiFetch('/shop/inquire/submit', {
+          method: 'POST',
+          body: JSON.stringify({ name, email, message, items })
+        });
+        successEl.textContent = "Thanks! We'll follow up by email to confirm availability and shipping.";
+        successEl.classList.add('visible');
+        setCart([]);
+        document.getElementById('checkoutForm').reset();
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.classList.add('visible');
+      }
+    });
+
+    renderCart();
+    loadProducts();
+  </script>
+</body>
+</html>

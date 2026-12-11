@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Account — EthiopiaTravelers</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261209b">
+  <script src="theme.js?v=20261202b"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <nav class="container">
+      <div class="logo"><a href="index.html">Ethiopia<span>Travelers</span></a></div>
+      <ul class="nav-links">
+        <li><a href="about.html" data-i18n="nav_about">About</a></li>
+        <li><a href="tours.html" data-i18n="nav_tours">Tours</a></li>
+        <li><a href="magazine.html" data-i18n="nav_magazine">Magazine</a></li>
+        <li><a href="shop.html" data-i18n="nav_shop">Shop</a></li>
+        <li><a href="contact.html" data-i18n="nav_contact">Contact</a></li>
+      </ul>
+      <div class="nav-right">
+      <div class="lang-switcher" id="langSwitcher">
+          <button class="lang-toggle" id="langToggle" type="button" aria-haspopup="true" aria-expanded="false">
+            <span id="langToggleLabel">EN</span>
+            <svg class="lang-caret" viewBox="0 0 12 8" width="10" height="7" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lang-menu" id="langMenu">
+            <button class="lang-btn" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="es">Español</button>
+            <button class="lang-btn" data-lang="de">Deutsch</button>
+            <button class="lang-btn" data-lang="ar">العربية</button>
+            <button class="lang-btn" data-lang="am">አማርኛ</button>
+          </div>
+        </div>
+        <div class="account-nav" id="accountNavSlot"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- GATE -->
+  <div class="container" id="gateWrap" style="display:none;">
+    <div class="admin-gate">
+      <h1>Please Log In</h1>
+      <p>You need to be logged in to view your account.</p>
+      <a href="login.html?redirect=account.html" class="btn btn-primary">Log In</a>
+    </div>
+  </div>
+
+  <!-- ACCOUNT PAGE -->
+  <section class="auth-section" id="accountShell" style="display:none;">
+    <div class="container">
+      <div class="auth-card">
+        <h1 data-i18n="ac_title">Your Account</h1>
+        <p class="auth-sub" id="accountSummary"></p>
+
+        <div id="phoneSection">
+          <p class="auth-error" id="phError"></p>
+          <p class="auth-success" id="phSuccess"></p>
+          <form id="phoneForm">
+            <div class="form-field">
+              <label for="accPhone" data-i18n="au_phone_opt">Mobile Phone (optional)</label>
+              <input type="tel" id="accPhone" maxlength="40" inputmode="tel" placeholder="0911 234 567 or +251 911 234 567" data-i18n-ph="au_phone_ph">
+              <p class="field-hint" data-i18n="ac_phone_hint">Leave it empty if you prefer not to share a number.</p>
+            </div>
+            <button type="submit" class="btn btn-primary" data-i18n="ac_save_phone">Save Phone</button>
+          </form>
+          <hr style="border:none; border-top:1px solid var(--line); margin: 28px 0;">
+        </div>
+        <p class="auth-success" id="merchantPhoneNote" style="display:none;"><a href="merchant.html" data-i18n="ac_merchant_phone">Your phone number is part of your artisan profile — change it in My Shop → Shop Details.</a></p>
+
+        <p class="auth-error" id="pwError"></p>
+        <p class="auth-success" id="pwSuccess" data-i18n="ac_pw_updated">Password updated.</p>
+
+        <form id="pwForm">
+          <div class="form-field">
+            <label for="currentPassword" data-i18n="ac_current_pw">Current Password</label>
+            <input type="password" id="currentPassword" required>
+          </div>
+          <div class="form-field">
+            <label for="newPassword" data-i18n="ac_new_pw">New Password</label>
+            <input type="password" id="newPassword" minlength="8" required>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--stone-dim); margin: -12px 0 20px;" data-i18n="au_pw_hint">At least 8 characters.</p>
+          <button type="submit" class="btn btn-primary" data-i18n="ac_update_pw">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-grid">
+      <div class="logo">Ethiopia<span>Travelers</span></div>
+      <p data-i18n="footer_location">Addis Ababa, Ethiopia · hello@ethiopiatravelers.com</p>
+      <p>&copy; 2026 EthiopiaTravelers</p>
+    </div>
+  </footer>
+
+  <script src="api-client.js?v=20261209b"></script>
+  <script src="translations.js?v=20261202b"></script>
+  <script src="auth-translations.js?v=20261211b"></script>
+  <script src="i18n.js?v=20261211b"></script>
+  <script>
+    if (!Auth.isLoggedIn()) {
+      document.getElementById('gateWrap').style.display = 'block';
+    } else {
+      document.getElementById('accountShell').style.display = 'block';
+      const user = Auth.getUser();
+      // Redrawn in the visitor's language (also when they switch language).
+      window.onPageLanguage = () => {
+        document.getElementById('accountSummary').textContent =
+          t('ac_logged_in', { name: user.full_name, email: user.email }) + (user.role === 'admin' ? ' · ' + t('ac_admin') : '');
+      };
+      onPageLanguage();
+      if (user.role === 'merchant') {
+        document.getElementById('phoneSection').style.display = 'none';
+        const note = document.getElementById('merchantPhoneNote');
+        note.style.display = 'block';
+      } else {
+        document.getElementById('accPhone').value = user.phone || '';
+      }
+    }
+
+    document.getElementById('phoneForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById('phError');
+      const okEl = document.getElementById('phSuccess');
+      errorEl.classList.remove('visible'); okEl.classList.remove('visible');
+      try {
+        const res = await apiFetch('/auth/phone', { method: 'PUT', body: JSON.stringify({ phone: document.getElementById('accPhone').value }) });
+        Auth.setSession(Auth.getToken(), res.user);
+        document.getElementById('accPhone').value = res.user.phone || '';
+        okEl.textContent = res.user.phone ? t('ac_phone_saved') : t('ac_phone_removed');
+        okEl.classList.add('visible');
+      } catch (err) {
+        errorEl.textContent = tServer(err.message);
+        errorEl.classList.add('visible');
+      }
+    });
+
+    document.getElementById('pwForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById('pwError');
+      const successEl = document.getElementById('pwSuccess');
+      errorEl.classList.remove('visible');
+      successEl.classList.remove('visible');
+
+      const current_password = document.getElementById('currentPassword').value;
+      const new_password = document.getElementById('newPassword').value;
+
+      try {
+        await apiFetch('/auth/change-password', {
+          method: 'POST',
+          body: JSON.stringify({ current_password, new_password })
+        });
+        successEl.classList.add('visible');
+        document.getElementById('pwForm').reset();
+      } catch (err) {
+        errorEl.textContent = tServer(err.message);
+        errorEl.classList.add('visible');
+      }
+    });
+  </script>
+</body>
+</html>

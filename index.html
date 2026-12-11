@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EthiopiaTravelers — Discover the Ethiopian Highlands</title>
+
+  <!-- Google Fonts: a carved-stone display serif + a clean body sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css?v=20261211d">
+  <script src="theme.js?v=20261202b"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <nav class="container">
+      <div class="logo">Ethiopia<span>Travelers</span></div>
+      <ul class="nav-links">
+        <li><a href="about.html" data-i18n="nav_about">About</a></li>
+        <li><a href="tours.html" data-i18n="nav_tours">Tours</a></li>
+        <li><a href="magazine.html" data-i18n="nav_magazine">Magazine</a></li>
+        <li><a href="shop.html" data-i18n="nav_shop">Shop</a></li>
+        <li><a href="contact.html" data-i18n="nav_contact">Contact</a></li>
+      </ul>
+      <div class="nav-right">
+      <div class="lang-switcher" id="langSwitcher">
+          <button class="lang-toggle" id="langToggle" type="button" aria-haspopup="true" aria-expanded="false">
+            <span id="langToggleLabel">EN</span>
+            <svg class="lang-caret" viewBox="0 0 12 8" width="10" height="7" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lang-menu" id="langMenu">
+            <button class="lang-btn" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="es">Español</button>
+            <button class="lang-btn" data-lang="de">Deutsch</button>
+            <button class="lang-btn" data-lang="ar">العربية</button>
+            <button class="lang-btn" data-lang="am">አማርኛ</button>
+          </div>
+        </div>
+        <div class="account-nav" id="accountNavSlot"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow" data-i18n="hero_eyebrow">Local guides · Since the Highlands</span>
+      <h1 data-i18n="hero_title" data-setting="hero_title">Ethiopia, from Highland to Horizon</h1>
+      <p data-i18n="hero_subtitle" data-setting="hero_subtitle">Rock-hewn churches, ancient kingdoms, and landscapes found nowhere else on Earth — guided by people who call this place home.</p>
+      <a href="tours.html" class="btn btn-primary" data-i18n="hero_cta">See Our Tours</a>
+    </div>
+    <div class="hero-scene">
+      <div class="sun"></div>
+      <svg class="ridge" viewBox="0 0 1100 200" preserveAspectRatio="none">
+        <polygon class="ridge-back" points="0,200 0,120 150,70 320,110 480,50 650,100 800,60 1000,110 1100,90 1100,200" />
+        <polygon class="ridge-front" points="0,200 0,160 200,110 380,150 550,100 750,150 900,110 1100,140 1100,200" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="container about-grid">
+      <!-- Editable from Admin Dashboard → Home Page (home-render.js replaces this when saved) -->
+      <div id="whoText">
+        <div class="about-label" data-i18n="about_label">Who We Are</div>
+        <h2 data-i18n="about_title">Guides from the places we take you</h2>
+        <p data-i18n="about_p1">EthiopiaTravelers was founded by Ethiopian guides who wanted visitors to see the country the way locals do — not just the landmarks, but the people, food, and stories behind them.</p>
+        <p data-i18n="about_p2">We plan every route personally, working with small family-run lodges and local drivers instead of big tour chains.</p>
+        <div class="stats">
+          <div>
+            <div class="stat-num">12+</div>
+            <div class="stat-label" data-i18n="stat1_label">Years Guiding</div>
+          </div>
+          <div>
+            <div class="stat-num">40+</div>
+            <div class="stat-label" data-i18n="stat2_label">Local Partners</div>
+          </div>
+          <div>
+            <div class="stat-num">9</div>
+            <div class="stat-label" data-i18n="stat3_label">Regions Covered</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual" id="whoVisual">Photo of our guide team<br>(we'll add a real photo here later)</div>
+    </div>
+  </section>
+
+  <!-- FEATURED TOURS -->
+  <section class="tours" id="tours">
+    <div class="container">
+      <div class="section-head">
+        <h2 data-i18n="tours_head_title">Where We'll Take You</h2>
+        <p data-i18n="tours_head_subtitle">A first look at our most-loved routes. Full listings and pricing coming soon.</p>
+      </div>
+      <div class="tour-grid">
+        <div class="tour-card">
+          <div class="tour-tag" data-i18n="tour1_tag">Historic North</div>
+          <h3 data-i18n="tour1_title">Lalibela</h3>
+          <p data-i18n="tour1_desc">Walk among 800-year-old rock-hewn churches and the ancient obelisks of the Aksumite kingdom.</p>
+          <a href="tours.html#lalibela" data-i18n="learn_more">Learn more →</a>
+        </div>
+        <div class="tour-card">
+          <div class="tour-tag" data-i18n="tour2_tag">Highland Trek</div>
+          <h3 data-i18n="tour2_title">Simien Mountains</h3>
+          <p data-i18n="tour2_desc">Trek dramatic escarpments alongside gelada monkeys, with views few travelers ever see.</p>
+          <a href="tours.html#simien" data-i18n="learn_more">Learn more →</a>
+        </div>
+        <div class="tour-card">
+          <div class="tour-tag" data-i18n="tour3_tag">Far South</div>
+          <h3 data-i18n="tour3_title">Omo Valley</h3>
+          <p data-i18n="tour3_desc">Meet the communities of the Omo Valley and experience one of Africa's most diverse cultural regions.</p>
+          <a href="tours.html#omo" data-i18n="learn_more">Learn more →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALL TO ACTION -->
+  <section class="cta">
+    <div class="container">
+      <h2 data-i18n="cta_title">Ready to plan your trip?</h2>
+      <p data-i18n="cta_subtitle">Tell us what you want to see, and we'll build a route around it.</p>
+      <a href="contact.html" class="btn btn-primary" data-i18n="cta_button">Get in Touch</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-grid">
+      <div class="logo">Ethiopia<span>Travelers</span></div>
+      <p data-i18n="footer_location">Addis Ababa, Ethiopia · hello@ethiopiatravelers.com</p>
+      <p>&copy; 2026 EthiopiaTravelers</p>
+    </div>
+  </footer>
+
+  <script src="api-client.js?v=20261209b"></script>
+  <script src="translations.js?v=20261211a"></script>
+  <script src="home-render.js?v=20261209a"></script>
+  <script src="i18n.js?v=20261209a"></script>
+</body>
+</html>
