@@ -56,6 +56,7 @@
       <button class="admin-tab" data-panel="panel-about">About Page</button>
       <button class="admin-tab" data-panel="panel-settings">Site Appearance</button>
       <button class="admin-tab" data-panel="panel-users">Users</button>
+      <button class="admin-tab" data-panel="panel-backup">Backup</button>
       <button class="admin-tab" data-panel="panel-requests">Trip Requests<span class="tab-badge" id="requestBadge" style="display:none;"></span></button>
       <button class="admin-tab" data-panel="panel-bookings">Bookings<span class="tab-badge" id="bookingBadge" style="display:none;"></span></button>
       <button class="admin-tab" data-panel="panel-payment">Payment</button>
@@ -214,6 +215,11 @@
     </div>
 
     <!-- USERS -->
+    <!-- BACKUP (download / move data between copies of the site) -->
+    <div class="admin-panel" id="panel-backup">
+      <div id="backupPanel" class="about-editor"></div>
+    </div>
+
     <div class="admin-panel" id="panel-users">
       <div class="admin-toolbar"><h2>Users</h2><span></span></div>
       <div id="usersTable"></div>
@@ -261,6 +267,7 @@
   <script src="admin-home.js?v=20261209a"></script>
   <script src="things-defaults.js?v=20261211a"></script>
   <script src="admin-things.js?v=20261211a"></script>
-  <script src="admin.js?v=20261211a"></script>
+  <script src="admin-backup.js?v=20261212a"></script>
+  <script src="admin.js?v=20261212a"></script>
 </body>
 </html>

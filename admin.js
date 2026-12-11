@@ -678,6 +678,7 @@ function wireStaticControls() {
 
   initAboutEditor();
   initHomeEditor();
+  initBackupPanel();
   initThingsEditor();
   initLogoPickers();
   initPayment();
