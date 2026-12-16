@@ -6,7 +6,7 @@ const { cleanImageUrl, releaseUploadedFile, cleanMediaList } = require('../middl
 
 const router = express.Router();
 
-// ---- Product categories: a list the admin manages (add / delete); typing a new one in a product form also adds it ----
+// ---- Product categories: a list the admin manages (add / rename / delete); typing a new one in a product form also adds it ----
 db.exec(`CREATE TABLE IF NOT EXISTS shop_categories (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL UNIQUE COLLATE NOCASE
@@ -35,6 +35,23 @@ router.post('/categories', requireAdmin, (req, res) => {
   if (db.prepare('SELECT 1 FROM shop_categories WHERE name = ?').get(name)) return res.status(409).json({ error: `"${name}" already exists.` });
   db.prepare('INSERT INTO shop_categories (name) VALUES (?)').run(name);
   res.status(201).json({ categories: allCategories() });
+});
+// Rename a category: every product in it moves to the new name too.
+router.put('/categories/:id', requireAdmin, (req, res) => {
+  allCategories();
+  const c = db.prepare('SELECT * FROM shop_categories WHERE id = ?').get(req.params.id);
+  if (!c) return res.status(404).json({ error: 'Category not found.' });
+  const name = cleanCategory(req.body && req.body.name);
+  if (!name) return res.status(400).json({ error: 'Type a category name.' });
+  const clash = db.prepare('SELECT id FROM shop_categories WHERE name = ? AND id <> ?').get(name, c.id);
+  if (clash) return res.status(409).json({ error: `"${name}" already exists. Choose another name.` });
+  db.exec('BEGIN');
+  try {
+    db.prepare('UPDATE shop_items SET category = ? WHERE category = ? COLLATE NOCASE').run(name, c.name);
+    db.prepare('UPDATE shop_categories SET name = ? WHERE id = ?').run(name, c.id);
+    db.exec('COMMIT');
+  } catch (err) { db.exec('ROLLBACK'); return res.status(500).json({ error: 'Could not rename: ' + err.message }); }
+  res.json({ categories: allCategories() });
 });
 router.delete('/categories/:id', requireAdmin, (req, res) => {
   allCategories();

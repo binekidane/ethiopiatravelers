@@ -3,6 +3,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const { sendMail } = require('../mailer');
+const { siteUrl } = require('../siteUrl');
 const { normalizePhone } = require('../phone');
 const { issueCode } = require('../phoneVerification');
 const { issueEmailCode, checkEmailCode } = require('../emailVerification');
@@ -246,7 +247,7 @@ router.post('/forgot-password', async (req, res) => {
       const expires = new Date(Date.now() + RESET_MINUTES * 60 * 1000).toISOString();
       db.prepare('INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, ?)').run(user.id, sha256(token), expires);
 
-      const base = (process.env.SITE_URL || 'http://localhost:8080').replace(/\/+$/, '');
+      const base = siteUrl();
       const link = `${base}/reset-password.html?token=${token}`;
       await sendMail({
         to: user.email,
