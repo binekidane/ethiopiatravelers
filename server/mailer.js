@@ -24,7 +24,7 @@ function getTransporter() {
   return transporter;
 }
 
-async function sendMail({ to, subject, text, html, replyTo }) {
+async function sendMail({ to, subject, text, html, replyTo, headers, attachments }) {
   if (!isConfigured()) {
     console.log('\n[mail not configured — printing instead of sending]');
     console.log('To:', to, '\nSubject:', subject, '\n' + text + '\n');
@@ -33,9 +33,19 @@ async function sendMail({ to, subject, text, html, replyTo }) {
   await getTransporter().sendMail({
     from: process.env.MAIL_FROM || `EthiopiaTravelers <${process.env.SMTP_USER}>`,
     to, subject, text, html,
-    ...(replyTo ? { replyTo } : {})   // so pressing Reply answers the visitor, not yourself
+    ...(replyTo ? { replyTo } : {}),  // so pressing Reply answers the visitor, not yourself
+    ...(headers ? { headers } : {}),  // e.g. List-Unsubscribe on group emails
+    ...(attachments ? { attachments } : {})   // e.g. a poster shown inside the email
   });
   return { sent: true };
 }
 
-module.exports = { sendMail, isConfigured };
+// Group emails (invitations, news) to one user: skips people who unsubscribed and adds
+// the Unsubscribe link and headers. Returns { sent:false, skipped:true } for unsubscribed users.
+async function sendGroupMail(user, { subject, text, html, attachments }) {
+  const { isUnsubscribed, withUnsubscribe } = require('./unsubscribe');
+  if (isUnsubscribed(user.id)) return { sent: false, skipped: true };
+  return sendMail({ to: user.email, subject, attachments, ...withUnsubscribe(user.id, { text, html }) });
+}
+
+module.exports = { sendMail, sendGroupMail, isConfigured };

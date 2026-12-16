@@ -174,6 +174,32 @@ ensureColumn('users', 'merchant_status', 'TEXT');   // 'pending' | 'verified' | 
 ensureColumn('users', 'verified_at', 'TEXT');
 ensureColumn('users', 'merchant_note', 'TEXT');     // admin's reason when rejecting
 ensureColumn('users', 'phone_verified_at', 'TEXT'); // set when the merchant typed the SMS code correctly
+ensureColumn('users', 'email_opt_out_at', 'TEXT');  // set when the person unsubscribed from invitations/news emails
+
+// Group emails sent from Admin → Email Users. One row per email, so sending can stop at
+// the daily limit and continue later without anyone getting the same email twice.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS email_campaigns (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    subject TEXT NOT NULL,
+    message TEXT NOT NULL,
+    button_text TEXT,
+    button_url TEXT,
+    greet INTEGER NOT NULL DEFAULT 1,
+    audience TEXT NOT NULL,
+    poster TEXT,                              -- file name of the poster image in the uploads folder
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE TABLE IF NOT EXISTS email_campaign_recipients (
+    campaign_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'waiting',   -- 'waiting' | 'sent' | 'failed' | 'skipped'
+    sent_at TEXT,
+    PRIMARY KEY (campaign_id, user_id),
+    FOREIGN KEY (campaign_id) REFERENCES email_campaigns(id) ON DELETE CASCADE
+  );
+`);
+ensureColumn('email_campaigns', 'poster', 'TEXT');
 
 // Products: who owns them and whether the admin has approved them.
 // Existing products (added by the admin) default to 'approved'.

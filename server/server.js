@@ -28,6 +28,8 @@
 //   (admin) PUT /api/admin/products/:id/approval                          (product review)
 //   (merchant) GET/POST/PUT/DELETE /api/merchant/products, PUT /api/merchant/profile, POST /api/merchant/upload
 //   (admin) GET /api/admin/inquiries, PUT /api/admin/inquiries/:id/status
+//   GET/POST /api/unsubscribe          (Unsubscribe link in invitation/news emails)
+//   (admin) /api/admin/email/...       Email Users tab (see routes/emailUsers.js)
 
 require('dotenv').config();
 const express = require('express');
@@ -49,6 +51,8 @@ const ordersRoutes = require('./routes/orders');
 const bookingsRoutes = require('./routes/bookings');
 const requestsRoutes = require('./routes/requests');
 const backupRoutes = require('./routes/backup');
+const unsubscribeRoutes = require('./routes/unsubscribe');
+const emailUsersRoutes = require('./routes/emailUsers');
 
 const path = require('path');
 const fs = require('fs');
@@ -148,10 +152,12 @@ app.use('/api/admin', pagesRoutes.adminRouter);
 app.use('/api/admin', requestsRoutes.adminRouter);
 app.use('/api/requests', requestsRoutes.router);
 app.use('/api/admin', backupRoutes);
+app.use('/api/admin', emailUsersRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/merchant', merchantRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/pages', pagesRoutes.router);
+app.use('/api/unsubscribe', unsubscribeRoutes);
 
 // --- The website itself ---------------------------------------------------------
 // On the live site this one server also sends the pages (index.html, styles.css, …),
