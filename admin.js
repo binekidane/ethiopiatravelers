@@ -94,17 +94,18 @@ async function openShopModal(item) {
     onSaved: () => { refreshShop(); refreshMerchants(); refreshStats(); }
   });
 }
-/* Manage categories: add new ones, delete unused ones */
+/* Manage categories: add new ones, rename, delete unused ones */
 async function openCategoryManager() {
   await loadCategories();
   const draw = (msg = '') => {
     openModal(`
       <h3>Product categories</h3>
-      <p class="field-hint">These are the choices shown when adding a product and the filter buttons in the shop. A category can be deleted once no product uses it.</p>
+      <p class="field-hint">These are the choices shown when adding a product and the filter buttons in the shop. Renaming a category also moves its products to the new name. A category can be deleted once no product uses it.</p>
       <form id="catAddForm" class="cat-add"><input id="catNew" maxlength="40" placeholder="New category, e.g. Spices" aria-label="New category name"><button class="btn btn-primary" type="submit">Add</button></form>
       <div class="cat-msg" id="catMsg" role="status">${esc(msg)}</div>
       <ul class="cat-list">${shopCategories.length ? shopCategories.map(c => `
-        <li><span class="cat-name">${esc(c.name)}</span><span class="cat-count">${c.products} product${c.products === 1 ? '' : 's'}</span>
+        <li data-id="${c.id}"><span class="cat-name">${esc(c.name)}</span><span class="cat-count">${c.products} product${c.products === 1 ? '' : 's'}</span>
+          <button class="btn btn-ghost cat-edit" data-id="${c.id}" data-name="${esc(c.name)}" type="button">Rename</button>
           <button class="btn btn-ghost cat-del" data-id="${c.id}" data-name="${esc(c.name)}" type="button">Delete</button></li>`).join('') : '<li class="cat-empty">No categories yet.</li>'}</ul>
       <div class="admin-modal-actions"><button class="btn btn-primary" type="button" id="catDone">Done</button></div>`);
     $('catDone').addEventListener('click', closeModal);
@@ -113,6 +114,21 @@ async function openCategoryManager() {
       try { shopCategories = (await apiFetch('/shop/categories', { method: 'POST', body: JSON.stringify({ name: $('catNew').value }) })).categories; draw('Category added.'); }
       catch (err) { $('catMsg').textContent = err.message; $('catMsg').classList.add('error'); }
     });
+    document.querySelectorAll('.cat-edit').forEach(b => b.addEventListener('click', () => {
+      const li = b.closest('li');
+      li.innerHTML = `<form class="cat-rename"><input maxlength="40" value="${esc(b.dataset.name)}" aria-label="New name for ${esc(b.dataset.name)}">
+        <button class="btn btn-primary" type="submit">Save</button><button class="btn btn-ghost cat-cancel" type="button">Cancel</button></form>`;
+      const input = li.querySelector('input');
+      input.focus(); input.select();
+      li.querySelector('.cat-cancel').addEventListener('click', () => draw());
+      li.querySelector('form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = input.value.trim();
+        if (!name || name === b.dataset.name) return draw();
+        try { shopCategories = (await apiFetch(`/shop/categories/${b.dataset.id}`, { method: 'PUT', body: JSON.stringify({ name }) })).categories; draw(`Renamed to "${name}".`); refreshShop(); }
+        catch (err) { $('catMsg').textContent = err.message; $('catMsg').classList.add('error'); }
+      });
+    }));
     document.querySelectorAll('.cat-del').forEach(b => b.addEventListener('click', async () => {
       if (!confirm(`Delete the category "${b.dataset.name}"?`)) return;
       try { shopCategories = (await apiFetch(`/shop/categories/${b.dataset.id}`, { method: 'DELETE' })).categories; draw('Category deleted.'); }
@@ -679,6 +695,7 @@ function wireStaticControls() {
   initAboutEditor();
   initHomeEditor();
   initBackupPanel();
+  initEmailPanel();
   initThingsEditor();
   initLogoPickers();
   initPayment();

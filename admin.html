@@ -7,7 +7,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261211a">
+  <link rel="stylesheet" href="styles.css?v=20261217a">
   <script src="theme.js?v=20261202b"></script>
 </head>
 <body>
@@ -41,7 +41,7 @@
     <div class="admin-header">
       <div>
         <h1>Site Admin</h1>
-        <p>Manage your shop, tours, Things To Do, magazine, Home and About pages, site appearance, users, trip requests and inquiries.</p>
+        <p>Manage your shop, tours, Things To Do, magazine, Home and About pages, site appearance, users, group emails, trip requests and inquiries.</p>
       </div>
     </div>
 
@@ -56,6 +56,7 @@
       <button class="admin-tab" data-panel="panel-about">About Page</button>
       <button class="admin-tab" data-panel="panel-settings">Site Appearance</button>
       <button class="admin-tab" data-panel="panel-users">Users</button>
+      <button class="admin-tab" data-panel="panel-email">Email Users</button>
       <button class="admin-tab" data-panel="panel-backup">Backup</button>
       <button class="admin-tab" data-panel="panel-requests">Trip Requests<span class="tab-badge" id="requestBadge" style="display:none;"></span></button>
       <button class="admin-tab" data-panel="panel-bookings">Bookings<span class="tab-badge" id="bookingBadge" style="display:none;"></span></button>
@@ -220,6 +221,13 @@
       <div id="backupPanel" class="about-editor"></div>
     </div>
 
+    <!-- EMAIL USERS (invitations / news to everyone) -->
+    <div class="admin-panel" id="panel-email">
+      <div class="admin-toolbar"><h2>Email users</h2><span></span></div>
+      <p class="panel-note" style="margin:0 0 14px;">Send an invitation or news email to your registered travelers and artisans. People who unsubscribed are left out automatically.</p>
+      <div id="emailPanel" class="about-editor"></div>
+    </div>
+
     <div class="admin-panel" id="panel-users">
       <div class="admin-toolbar"><h2>Users</h2><span></span></div>
       <div id="usersTable"></div>
@@ -268,6 +276,7 @@
   <script src="things-defaults.js?v=20261211a"></script>
   <script src="admin-things.js?v=20261211a"></script>
   <script src="admin-backup.js?v=20261212a"></script>
-  <script src="admin.js?v=20261212a"></script>
+  <script src="admin-email.js?v=20261215b"></script>
+  <script src="admin.js?v=20261217a"></script>
 </body>
 </html>

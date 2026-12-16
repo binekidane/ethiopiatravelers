@@ -23,8 +23,12 @@ services:
       - key: JWT_SECRET
         generateValue: true    # Render makes a long random secret
       # Filled in on Render's screen when you create the Blueprint (never stored in GitHub):
-      - key: SITE_URL          # e.g. https://ethiopiatravelers.com
-        sync: false
+      - key: SITE_URL          # where links in emails point
+        value: https://ethiopiatravelers.com
+      - key: ALLOWED_ORIGINS
+        value: https://ethiopiatravelers.com,https://www.ethiopiatravelers.com,https://ethiopiatravelers.onrender.com
+      - key: NODE_ENV
+        value: production
       - key: SEED_ADMIN_EMAIL  # your admin login email
         sync: false
       - key: SEED_ADMIN_PASSWORD

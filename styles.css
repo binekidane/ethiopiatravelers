@@ -1688,6 +1688,8 @@ footer .logo .brand-name { font-size: 24px; }
 .cat-name { flex: 1; font-weight: 600; }
 .cat-count { font-size: 12px; opacity: .7; }
 .cat-empty { opacity: .7; }
+.cat-rename { display: flex; gap: 8px; flex: 1; }
+.cat-rename input { flex: 1; min-width: 0; }
 
 /* Admin tables: fit the screen (long titles wrap; the Edit/Delete column is never cut off) */
 .admin-table td.wrap { max-width: 240px; }
