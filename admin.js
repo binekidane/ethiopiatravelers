@@ -29,7 +29,7 @@ async function refreshStats() {
     { label: 'Magazine posts', value: s.posts_total, sub: `${s.posts_published} published`, go: 'panel-magazine' },
     { label: 'Products to review', value: s.products_pending, sub: 'waiting for your approval', go: 'panel-shop', attention: s.products_pending > 0, filter: { view: 'shop', id: 'approval', value: 'pending' } },
     { label: 'Merchants to verify', value: s.merchants_pending, sub: `${s.merchants_total} merchants in total`, go: 'panel-merchants', attention: s.merchants_pending > 0 },
-    { label: 'Travelers', value: s.travelers_total, sub: `${s.users_total} accounts in total`, go: 'panel-users' },
+    { label: 'Travelers', value: s.travelers_total, sub: `${s.users_total} accounts in total` + (s.unconfirmed_total ? ` · ${s.unconfirmed_total} unfinished sign-up${s.unconfirmed_total === 1 ? '' : 's'} not counted` : ''), go: 'panel-users' },
     { label: 'New trip requests', value: s.requests_new, sub: `${s.requests_total} in total`, go: 'panel-requests', attention: s.requests_new > 0 },
     { label: 'New inquiries', value: s.inquiries_new, sub: `${s.inquiries_total} in total`, go: 'panel-inquiries', attention: s.inquiries_new > 0 }
   ];
@@ -451,13 +451,21 @@ function buildViews() {
   });
 
   const me = Auth.getUser();
+  const isCountedUser = r => r.role === 'admin' || !!r.email_verified_at;
   usersView = new TableView({
     mount: 'usersTable', searchPlaceholder: 'Search users…', emptyText: 'No users yet.',
     searchText: r => [r.full_name, r.email].join(' ').toLowerCase(),
     filters: [
-      { id: 'role', label: 'Role', allLabel: 'All roles',
-        options: () => [{ value: 'admin', label: 'Admins' }, { value: 'traveler', label: 'Travelers' }, { value: 'merchant', label: 'Merchants' }],
-        test: (r, v) => r.role === v }
+      // People who never typed their email code aren't counted as users: "All users" hides them,
+      // and "Unfinished sign-ups" lists them so they can be deleted.
+      { id: 'role', label: 'Role', allLabel: 'All users',
+        options: (rows) => {
+          const unfinished = rows.filter(r => !isCountedUser(r)).length;
+          return [{ value: 'admin', label: 'Admins' }, { value: 'traveler', label: 'Travelers' }, { value: 'merchant', label: 'Merchants' },
+            ...(unfinished ? [{ value: 'unfinished', label: `Unfinished sign-ups (${unfinished})` }] : [])];
+        },
+        whenAll: r => isCountedUser(r),
+        test: (r, v) => v === 'unfinished' ? !isCountedUser(r) : (r.role === v && isCountedUser(r)) }
     ],
     defaultSort: { key: 'joined', dir: 'desc' },
     columns: [

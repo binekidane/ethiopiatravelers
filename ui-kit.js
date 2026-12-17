@@ -164,7 +164,7 @@ class TableView {
       if (this.query && !this.cfg.searchText(r).includes(this.query)) return false;
       return (this.cfg.filters || []).every(f => {
         const v = this.filterValues[f.id];
-        return !v || f.test(r, v);
+        return v ? f.test(r, v) : (!f.whenAll || f.whenAll(r)); // whenAll: what "All" shows (default: everything)
       });
     });
     const col = this.cfg.columns.find(c => c.key === this.sortKey);
@@ -200,7 +200,8 @@ class TableView {
         '<tr>' + cols.map(c => `<td${c.cls ? ` class="${c.cls}"` : ''}>${c.html(r)}</td>`).join('') + '</tr>'
       ).join('');
     }
-    this.countEl.textContent = ut('Showing {a} of {b}', { a: rows.length, b: this.rows.length });
+    const total = this.rows.filter(r => (this.cfg.filters || []).every(f => !f.whenAll || this.filterValues[f.id] || f.whenAll(r))).length;
+    this.countEl.textContent = ut('Showing {a} of {b}', { a: rows.length, b: Math.max(total, rows.length) });
   }
 }
 
