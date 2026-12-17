@@ -2211,3 +2211,20 @@ header.scrolled { box-shadow: 0 6px 24px rgba(0, 0, 0, .22); }
    out past the right edge, making the page wider than the phone. */
 .type-option { position: relative; }
 .type-option input { width: 1px; height: 1px; top: 0; left: 0; }
+
+/* ---------------------------------------------------------------
+   ACCOUNT PAGES (sign up, log in, forgot / reset password, account): tighter spacing
+   so the form reads as one block instead of scattered boxes.
+   --------------------------------------------------------------- */
+.auth-card form:not(.phone-form) { gap: 0; } /* the form's own 22px gap was doubling every space */
+.auth-card .form-field { margin-bottom: 16px; }
+.auth-card form:not(.phone-form) > button[type="submit"] { margin-top: 8px; }
+.auth-card label { margin-bottom: 5px; }
+.auth-card .form-field input, .auth-card .form-field select { padding-top: 11px; padding-bottom: 11px; }
+.auth-card .field-hint { margin-top: 5px; }
+.auth-card .pw-hint { font-size: 0.8rem; color: var(--stone-dim); margin: -9px 0 14px; }
+.auth-card .account-type { margin-bottom: 18px; }
+.auth-card .auth-sub { margin-bottom: 22px; }
+@media (max-width: 600px) {
+  .auth-card .type-card { padding: 12px 14px; }
+}
