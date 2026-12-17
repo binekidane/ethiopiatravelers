@@ -9,9 +9,27 @@
 const db = require('./db');
 const bcrypt = require('bcryptjs');
 
+// Sample content (tours, magazine posts, shop products) is only for a brand-new local copy.
+// It is added at most ONCE, and never on the live site — so deleting every product does not
+// bring the demo products back after the next update. (Set SEED_SAMPLE_DATA=1 to allow it.)
+const SAMPLES_ALLOWED = !process.env.RENDER || process.env.SEED_SAMPLE_DATA === '1';
+db.exec('CREATE TABLE IF NOT EXISTS seed_log (name TEXT PRIMARY KEY, done_at TEXT DEFAULT CURRENT_TIMESTAMP)');
+const seedDone = (name) => !!db.prepare('SELECT 1 FROM seed_log WHERE name = ?').get(name);
+const markSeeded = (name) => db.prepare('INSERT OR IGNORE INTO seed_log (name) VALUES (?)').run(name);
+// true = go ahead and add the samples for this table
+function shouldSeedSamples(name, table) {
+  if (seedDone(name)) { console.log(`${name}: samples were handled before, skipping.`); return false; }
+  const count = db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n;
+  if (count > 0 || !SAMPLES_ALLOWED) {
+    markSeeded(name);
+    console.log(`${name}: ${count > 0 ? 'already has content' : 'live site, no sample content'}, skipping.`);
+    return false;
+  }
+  return true;
+}
+
 function seedTours() {
-  const count = db.prepare('SELECT COUNT(*) AS n FROM tours').get().n;
-  if (count > 0) return console.log('Tours already seeded, skipping.');
+  if (!shouldSeedSamples('tours', 'tours')) return;
 
   const insert = db.prepare(`
     INSERT INTO tours (slug, tag, title, duration, pace, group_size, description, sort_order)
@@ -28,12 +46,11 @@ function seedTours() {
 
   const insertMany = db.transaction((rows) => rows.forEach(r => insert.run(r)));
   insertMany(tours);
-  console.log('Seeded tours.');
+  console.log('Seeded tours.'); markSeeded('tours');
 }
 
 function seedMagazine() {
-  const count = db.prepare('SELECT COUNT(*) AS n FROM magazine_posts').get().n;
-  if (count > 0) return console.log('Magazine already seeded, skipping.');
+  if (!shouldSeedSamples('magazine_posts', 'magazine_posts')) return;
 
   const insert = db.prepare(`
     INSERT INTO magazine_posts (tag, title, excerpt, body)
@@ -51,12 +68,11 @@ function seedMagazine() {
 
   const insertMany = db.transaction((rows) => rows.forEach(r => insert.run(r)));
   insertMany(posts);
-  console.log('Seeded magazine posts.');
+  console.log('Seeded magazine posts.'); markSeeded('magazine_posts');
 }
 
 function seedShop() {
-  const count = db.prepare('SELECT COUNT(*) AS n FROM shop_items').get().n;
-  if (count > 0) return console.log('Shop already seeded, skipping.');
+  if (!shouldSeedSamples('shop_items', 'shop_items')) return;
 
   const insert = db.prepare(`
     INSERT INTO shop_items (title, category, era, origin, price_usd, price_etb, stock_qty, description, image_note)
@@ -75,7 +91,7 @@ function seedShop() {
 
   const insertMany = db.transaction((rows) => rows.forEach(r => insert.run(r)));
   insertMany(items);
-  console.log('Seeded shop items.');
+  console.log('Seeded shop items.'); markSeeded('shop_items');
 }
 
 function seedSettings() {
