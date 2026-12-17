@@ -180,6 +180,10 @@ async function apiFetch(path, options = {}) {
     throw new Error('Could not reach the server. Is the backend running?');
   }
 
+  // The server renews long-lived logins now and then; keep the newest one so nobody gets logged out.
+  const renewed = res.headers.get('X-Refreshed-Token');
+  if (renewed && Auth.getToken()) { try { localStorage.setItem('et_token', renewed); } catch (e) { /* storage blocked */ } }
+
   let data = null;
   try { data = await res.json(); } catch (e) { /* no body */ }
 
