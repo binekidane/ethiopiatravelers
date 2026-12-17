@@ -137,6 +137,50 @@ router.put('/users/:id/role', (req, res) => {
   res.json({ success: true });
 });
 
+// GET /api/admin/users/:id/delete-preview — what deleting this account would touch (shown in the confirm box)
+router.get('/users/:id/delete-preview', (req, res) => {
+  const id = Number(req.params.id);
+  const u = db.prepare('SELECT id, full_name, email, role FROM users WHERE id = ?').get(id);
+  if (!u) return res.status(404).json({ error: 'User not found.' });
+  const n = (sql) => db.prepare(sql).get(id).n;
+  res.json({
+    user: u,
+    products: n('SELECT COUNT(*) AS n FROM shop_items WHERE merchant_id = ?'),
+    orders: n('SELECT COUNT(*) AS n FROM orders WHERE user_id = ?'),
+    bookings: n('SELECT COUNT(*) AS n FROM bookings WHERE user_id = ?'),
+    requests: n('SELECT COUNT(*) AS n FROM trip_requests WHERE user_id = ?')
+  });
+});
+
+// DELETE /api/admin/users/:id — remove an account for good.
+// The person can no longer log in (their login is checked against the database on every request).
+// Kept for your records: their orders, bookings, trip requests and shop inquiries (with the name and
+// email they typed), just no longer linked to an account. Removed: an artisan's products, and
+// their codes / password-reset links. Admins can't be deleted here: remove their admin access first.
+router.delete('/users/:id', (req, res) => {
+  const id = Number(req.params.id);
+  if (id === req.user.id) return res.status(400).json({ error: "You can't delete your own account." });
+  const u = db.prepare('SELECT id, role FROM users WHERE id = ?').get(id);
+  if (!u) return res.status(404).json({ error: 'User not found.' });
+  if (u.role === 'admin') return res.status(400).json({ error: 'Remove admin access first, then delete the account.' });
+  db.exec('BEGIN');
+  try {
+    for (const t of ['orders', 'bookings', 'trip_requests', 'shop_inquiries']) {
+      db.prepare(`UPDATE ${t} SET user_id = NULL WHERE user_id = ?`).run(id);
+    }
+    for (const t of ['password_resets', 'phone_codes', 'email_codes', 'email_campaign_recipients']) {
+      db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).run(id);
+    }
+    const products = db.prepare('DELETE FROM shop_items WHERE merchant_id = ?').run(id).changes;
+    db.prepare('DELETE FROM users WHERE id = ?').run(id);
+    db.exec('COMMIT');
+    res.json({ success: true, products_removed: products });
+  } catch (err) {
+    db.exec('ROLLBACK');
+    res.status(500).json({ error: 'Could not delete the account: ' + err.message });
+  }
+});
+
 // --- MERCHANTS (verified badge) ---
 
 // GET /api/admin/merchants — every merchant with how many products they have
