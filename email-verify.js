@@ -52,7 +52,13 @@ function showEmailCodeStep({ card, email, wait = 60, onVerified, note = '' }) {
   cooldown(wait);
 
   input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, '').slice(0, 6); });
-  input.focus();
+
+  // The sign-up form is long, so the page is usually scrolled far down when this step appears.
+  // Jump back up so the "Check your email" heading and the code box are on screen.
+  const head = document.querySelector('header');
+  const top = step.getBoundingClientRect().top + window.scrollY - (head ? head.offsetHeight : 0) - 16;
+  window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+  input.focus({ preventScroll: true });
 
   step.querySelector('form').addEventListener('submit', async (e) => {
     e.preventDefault();
