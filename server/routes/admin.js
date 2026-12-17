@@ -23,6 +23,11 @@ router.post('/upload-video', handleVideoUpload, (req, res) => {
 
 // --- DASHBOARD STATS ---
 // GET /api/admin/stats — numbers + recent activity for the Overview tab
+// Someone only counts as a user once they've typed the 6-digit email code. Unfinished sign-ups
+// are left out of every number here (admins always count). They're listed under Users →
+// "Unfinished sign-ups" so they can be deleted.
+const COUNTED = "(role = 'admin' OR email_verified_at IS NOT NULL)";
+
 router.get('/stats', (req, res) => {
   const n = (sql) => db.prepare(sql).get().n;
   const stats = {
@@ -34,10 +39,11 @@ router.get('/stats', (req, res) => {
     tours_published: n('SELECT COUNT(*) AS n FROM tours WHERE published = 1'),
     posts_total: n('SELECT COUNT(*) AS n FROM magazine_posts'),
     posts_published: n('SELECT COUNT(*) AS n FROM magazine_posts WHERE published = 1'),
-    users_total: n('SELECT COUNT(*) AS n FROM users'),
-    travelers_total: n("SELECT COUNT(*) AS n FROM users WHERE role = 'traveler'"),
-    merchants_total: n("SELECT COUNT(*) AS n FROM users WHERE role = 'merchant'"),
-    merchants_pending: n("SELECT COUNT(*) AS n FROM users WHERE role = 'merchant' AND merchant_status = 'pending'"),
+    users_total: n(`SELECT COUNT(*) AS n FROM users WHERE ${COUNTED}`),
+    travelers_total: n(`SELECT COUNT(*) AS n FROM users WHERE role = 'traveler' AND ${COUNTED}`),
+    merchants_total: n(`SELECT COUNT(*) AS n FROM users WHERE role = 'merchant' AND ${COUNTED}`),
+    merchants_pending: n(`SELECT COUNT(*) AS n FROM users WHERE role = 'merchant' AND merchant_status = 'pending' AND ${COUNTED}`),
+    unconfirmed_total: n(`SELECT COUNT(*) AS n FROM users WHERE NOT ${COUNTED}`),
     products_pending: n("SELECT COUNT(*) AS n FROM shop_items WHERE approval_status = 'pending'"),
     inquiries_total: n('SELECT COUNT(*) AS n FROM shop_inquiries'),
     inquiries_new: n("SELECT COUNT(*) AS n FROM shop_inquiries WHERE status = 'new'"),
@@ -46,7 +52,7 @@ router.get('/stats', (req, res) => {
   };
   const recent_inquiries = db.prepare('SELECT * FROM shop_inquiries ORDER BY created_at DESC, id DESC LIMIT 5').all()
     .map(i => ({ ...i, items: JSON.parse(i.items_json) }));
-  const recent_users = db.prepare('SELECT id, full_name, email, role, created_at FROM users ORDER BY created_at DESC, id DESC LIMIT 5').all();
+  const recent_users = db.prepare(`SELECT id, full_name, email, role, created_at FROM users WHERE ${COUNTED} ORDER BY created_at DESC, id DESC LIMIT 5`).all();
   res.json({ stats, recent_inquiries, recent_users });
 });
 
@@ -191,7 +197,7 @@ router.get('/merchants', (req, res) => {
            (SELECT COUNT(*) FROM shop_items WHERE merchant_id = u.id) AS products_total,
            (SELECT COUNT(*) FROM shop_items WHERE merchant_id = u.id AND approval_status = 'pending') AS products_pending,
            (SELECT COUNT(*) FROM shop_items WHERE merchant_id = u.id AND approval_status = 'approved') AS products_approved
-    FROM users u WHERE u.role = 'merchant' ORDER BY u.created_at DESC, u.id DESC
+    FROM users u WHERE u.role = 'merchant' AND u.email_verified_at IS NOT NULL ORDER BY u.created_at DESC, u.id DESC
   `).all();
   res.json({ merchants, phone_sms_check: features.PHONE_SMS_CHECK });
 });
