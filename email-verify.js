@@ -22,9 +22,14 @@ function showEmailCodeStep({ card, email, wait = 60, onVerified, note = '' }) {
       <button type="submit" class="btn btn-primary">${esc(t('ev_confirm'))}</button>
     </form>
     <p class="phone-msg"></p>
+    <div class="email-check" style="margin:18px 0 6px;padding:14px 16px;border:1px solid var(--line-strong);border-left:4px solid var(--clay);border-radius:8px;background:var(--tint);text-align:left;">
+      <strong style="display:block;margin-bottom:4px;">${esc(t('ev_check_title'))}</strong>
+      <span style="color:var(--stone-dim);">${esc(t('ev_check_body'))}</span>
+      <span style="display:block;margin:6px 0 10px;font-weight:600;word-break:break-all;">${esc(email)}</span>
+      <a href="signup.html?email=${encodeURIComponent(email)}" class="email-fix" style="font-weight:600;">${esc(t('ev_fix_email'))} →</a>
+    </div>
     <p class="field-hint">${esc(t('ev_spam'))}</p>
-    <p class="auth-switch"><button type="button" class="btn-ghost email-resend">${esc(t('ev_resend'))}</button></p>
-    <p class="auth-switch">${esc(t('ev_wrong_email'))} <a href="signup.html">${esc(t('ev_start_again'))}</a></p>`;
+    <p class="auth-switch"><button type="button" class="btn-ghost email-resend">${esc(t('ev_resend'))}</button></p>`;
   card.appendChild(step);
 
   const input = step.querySelector('input');

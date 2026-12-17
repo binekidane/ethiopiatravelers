@@ -122,9 +122,9 @@
   </footer>
 
   <script src="api-client.js?v=20261217c"></script>
-  <script src="email-verify.js?v=20261211b"></script>
+  <script src="email-verify.js?v=20261217a"></script>
   <script src="translations.js?v=20261202b"></script>
-  <script src="auth-translations.js?v=20261211b"></script>
+  <script src="auth-translations.js?v=20261217a"></script>
   <script src="i18n.js?v=20261211b"></script>
   <script>
     function homeFor(user) {
@@ -158,6 +158,14 @@
       form.querySelector('input[value="merchant"]').checked = true;
     }
     syncType();
+
+    // Coming back from the code page via "Fix my email": put the address in the box, ready to correct.
+    const emailFromLink = new URLSearchParams(window.location.search).get('email');
+    if (emailFromLink && /^[^\s<>]{3,200}$/.test(emailFromLink)) {
+      const box = document.getElementById('email');
+      box.value = emailFromLink;
+      setTimeout(() => { box.focus(); box.select(); box.scrollIntoView({ block: 'center' }); }, 50);
+    }
 
     // Explain why the form can't be sent: a red note under the box that needs fixing,
     // plus the same message right above the Create Account button.
