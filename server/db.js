@@ -48,6 +48,41 @@ if (fs.existsSync(dbPath + '.restore')) {
 
 const db = new DatabaseSync(dbPath);
 db.exec('PRAGMA journal_mode = WAL');
+
+// --- Updates never lose or change your content ---
+// 1) Safety copy: every time the server starts (that is, after every update), a copy of the
+//    database is saved next to it in backups/ before anything else runs. The newest 10 are kept.
+const isExistingDb = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'users'").get();
+(function startupBackup() {
+  if (!isExistingDb) return;
+  try {
+    const dir = path.join(path.dirname(dbPath), 'backups');
+    fs.mkdirSync(dir, { recursive: true });
+    const old = fs.readdirSync(dir).filter(f => /^before-update-.*\.db$/.test(f)).sort();
+    const newest = old[old.length - 1];
+    // seed.js and server.js both open the database at start-up: one copy per update is enough.
+    if (newest && Date.now() - fs.statSync(path.join(dir, newest)).mtimeMs < 10 * 60 * 1000) return;
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const file = path.join(dir, `before-update-${stamp}.db`);
+    db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
+    old.push(path.basename(file));
+    while (old.length > 10) { try { fs.unlinkSync(path.join(dir, old.shift())); } catch (e) { /* ignore */ } }
+    console.log('Safety copy of the database saved: backups/' + path.basename(file));
+  } catch (e) { console.log('Could not save the start-up safety copy: ' + e.message); }
+})();
+
+// 2) One-time fixes: old clean-up steps that change data run once ever, never again on later updates.
+db.exec("CREATE TABLE IF NOT EXISTS startup_fixes (name TEXT PRIMARY KEY, done_at TEXT DEFAULT (datetime('now')))");
+const LEGACY_FIXES = ['shop_price_etb_fill', 'shop_price_150_to_190', 'shop_stock_fill'];
+if (isExistingDb && !db.prepare('SELECT 1 FROM startup_fixes LIMIT 1').get()) {
+  // A database from before this change already went through these fixes on earlier starts.
+  for (const n of LEGACY_FIXES) db.prepare('INSERT OR IGNORE INTO startup_fixes (name) VALUES (?)').run(n);
+}
+function runOnce(name, fn) {
+  if (db.prepare('SELECT 1 FROM startup_fixes WHERE name = ?').get(name)) return;
+  fn();
+  db.prepare('INSERT OR IGNORE INTO startup_fixes (name) VALUES (?)').run(name);
+}
 db.exec('PRAGMA foreign_keys = ON');
 
 // node:sqlite has no built-in db.transaction() helper, so we add a small one.
@@ -149,10 +184,10 @@ ensureColumn('shop_items', 'price_etb', 'REAL');
 ensureColumn('shop_items', 'stock_qty', 'INTEGER NOT NULL DEFAULT 0');   // how many are for sale; in_stock is always (stock_qty > 0)
 ensureColumn('shop_items', 'gallery', 'TEXT');                           // JSON list of the extra photo addresses (the cover is image_url)
 const USD_TO_ETB = 190;                                                   // one-time conversion of products created before prices moved to birr
-db.exec(`UPDATE shop_items SET price_etb = ROUND(price_usd * ${USD_TO_ETB}) WHERE price_etb IS NULL`);
+runOnce('shop_price_etb_fill', () => db.exec(`UPDATE shop_items SET price_etb = ROUND(price_usd * ${USD_TO_ETB}) WHERE price_etb IS NULL`));
 // Fix for databases converted earlier at 150: untouched converted prices are moved to the 190 rate (edited prices are left alone).
-db.exec(`UPDATE shop_items SET price_etb = ROUND(price_usd * ${USD_TO_ETB}) WHERE price_usd > 0 AND price_etb = ROUND(price_usd * 150)`);
-db.exec(`UPDATE shop_items SET stock_qty = 10 WHERE in_stock = 1 AND stock_qty = 0`);
+runOnce('shop_price_150_to_190', () => db.exec(`UPDATE shop_items SET price_etb = ROUND(price_usd * ${USD_TO_ETB}) WHERE price_usd > 0 AND price_etb = ROUND(price_usd * 150)`));
+runOnce('shop_stock_fill', () => db.exec(`UPDATE shop_items SET stock_qty = 10 WHERE in_stock = 1 AND stock_qty = 0`));
 ensureColumn('tours', 'image_url', 'TEXT');
 // Scheduled group trips (e.g. "12–13 December, Br 8,000 per person"): bookable online until the trip date has passed.
 ensureColumn('tours', 'trip_start', 'TEXT');
