@@ -18,6 +18,7 @@ const PUBLIC_FIELDS = 'id, full_name, email, role, business_name, location, phon
 const getPublicUser = (id) => db.prepare(`SELECT ${PUBLIC_FIELDS} FROM users WHERE id = ?`).get(id);
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const { rejectUnreachableEmail } = require('../emailCheck');
 const clip = (v, max) => String(v ?? '').trim().slice(0, max);
 
 // POST /api/auth/signup
@@ -43,6 +44,8 @@ router.post('/signup', async (req, res) => {
   if (!EMAIL_RE.test(String(email))) {
     return res.status(400).json({ error: 'Please enter a valid email address.' });
   }
+  // Stop addresses whose provider doesn't exist or takes no email (e.g. "hmail.com").
+  if (await rejectUnreachableEmail(res, String(email).trim())) return;
   const emailLc = String(email).trim().toLowerCase();
 
   // An account with this email that was never confirmed can be signed up for again

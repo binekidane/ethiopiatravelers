@@ -14,6 +14,7 @@ const rateLimit = require('express-rate-limit');
 const db = require('../db');
 const { requireAdmin, requireMerchant } = require('../middleware/auth');
 const { handleUpload, releaseUploadedFile } = require('../middleware/upload');
+const { rejectUnreachableEmail } = require('../emailCheck');
 
 db.exec(`CREATE TABLE IF NOT EXISTS orders (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -64,7 +65,7 @@ const placeLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 15, standardHead
 
 router.get('/config', (req, res) => res.json({ card: cardEnabled(), transfer: true, addis_fee: addisFee() }));
 
-router.post('/', placeLimiter, (req, res) => {
+router.post('/', placeLimiter, async (req, res) => {
   const b = req.body || {};
   const name = clip(b.name, 100), email = clip(b.email, 120).toLowerCase(), phone = clip(b.phone, 30);
   const zone = ZONES.includes(b.delivery_zone) ? b.delivery_zone : 'addis';
@@ -72,6 +73,7 @@ router.post('/', placeLimiter, (req, res) => {
   const method = b.payment_method === 'card' ? 'card' : 'transfer';
   if (!name || !email || !phone || !country || !city || !address) return res.status(400).json({ error: 'Please fill in your name, email, phone, country, city and delivery address.' });
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
+  if (await rejectUnreachableEmail(res, email)) return;
   if (!/^\+?[\d\s\-()]{7,22}$/.test(phone)) return res.status(400).json({ error: 'Please enter a valid phone number.' });
   if (address.length < 6) return res.status(400).json({ error: 'Please enter your full delivery address.' });
   if (method === 'card' && !cardEnabled()) return res.status(400).json({ error: 'Card payment is not available yet. Please choose bank transfer.' });

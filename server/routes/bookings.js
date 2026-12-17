@@ -11,6 +11,7 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const db = require('../db');
 const { requireAdmin } = require('../middleware/auth');
+const { rejectUnreachableEmail } = require('../emailCheck');
 const { handleUpload, releaseUploadedFile } = require('../middleware/upload');
 
 db.exec(`CREATE TABLE IF NOT EXISTS bookings (
@@ -38,12 +39,13 @@ const out = (b) => ({ ...b, people: b.singles + 2 * b.couples });
 const router = express.Router();
 const limiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 15, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many bookings from this connection. Please try again later.' } });
 
-router.post('/', limiter, (req, res) => {
+router.post('/', limiter, async (req, res) => {
   const b = req.body || {};
   const name = clip(b.name, 100), email = clip(b.email, 120).toLowerCase(), phone = clip(b.phone, 30), notes = clip(b.notes, 500);
   const singles = Number(b.singles) || 0, couples = Number(b.couples) || 0;
   if (!name || !email || !phone) return res.status(400).json({ error: 'Please fill in your name, email and phone number.' });
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
+  if (await rejectUnreachableEmail(res, email)) return;
   if (!/^\+?[\d\s\-()]{7,22}$/.test(phone)) return res.status(400).json({ error: 'Please enter a valid phone number.' });
   if (![singles, couples].every(n => Number.isInteger(n) && n >= 0 && n <= 30) || singles + couples < 1) return res.status(400).json({ error: 'Choose how many people are coming.' });
 

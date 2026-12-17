@@ -10,6 +10,7 @@ const express = require('express');
 const db = require('../db');
 const { requireAdmin } = require('../middleware/auth');
 const { sendMail } = require('../mailer');
+const { rejectUnreachableEmail } = require('../emailCheck');
 
 db.exec(`CREATE TABLE IF NOT EXISTS trip_requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -45,6 +46,7 @@ router.post('/', async (req, res) => {
   const travelers = Math.min(Math.max(parseInt(b.travelers, 10) || 1, 1), 200);
   if (!name || !email) return res.status(400).json({ error: 'Please fill in your name and email.' });
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
+  if (!account && await rejectUnreachableEmail(res, email)) return;
   if (phone && !/^[+\d][\d\s()-]{5,}$/.test(phone)) return res.status(400).json({ error: 'That phone number does not look right.' });
 
   // Look the tour up so the admin sees its real name.
