@@ -9,6 +9,7 @@
 //   onVerified  called with { token, user } once the code is correct
 function showEmailCodeStep({ card, email, wait = 60, onVerified, note = '' }) {
   Array.from(card.children).forEach(el => { if (!el.classList.contains('email-step')) el.style.display = 'none'; });
+  card.classList.add('code-step-on'); // the photo layout (signup/login on computers) steps aside for the code step
   let step = card.querySelector('.email-step');
   if (step) step.remove();
   step = document.createElement('div');

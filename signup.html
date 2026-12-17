@@ -7,7 +7,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261217f">
+  <link rel="stylesheet" href="styles.css?v=20261217g">
   <script src="theme.js?v=20261202b"></script>
   <style>
     .field-invalid { border-color: var(--clay) !important; box-shadow: 0 0 0 2px rgba(196, 84, 52, .25); }
@@ -50,64 +50,67 @@
   <!-- SIGNUP FORM -->
   <section class="auth-section">
     <div class="container">
-      <div class="auth-card">
-        <h1 data-i18n="au_signup_title">Create Your Account</h1>
-        <p class="auth-sub" data-i18n="au_signup_sub">Choose how you'll use EthiopiaTravelers.</p>
+      <div class="auth-card auth-split">
+        <div class="auth-side">
+          <h1 data-i18n="au_signup_title">Create Your Account</h1>
+          <p class="auth-sub" data-i18n="au_signup_sub">Choose how you'll use EthiopiaTravelers.</p>
+            <div class="account-type" role="radiogroup" aria-label="Account type">
+              <label class="type-option">
+                <input type="radio" name="accountType" form="signupForm" value="traveler" checked>
+                <span class="type-card"><strong data-i18n="au_type_traveler">Traveler</strong><span data-i18n="au_type_traveler_desc">Explore tours, shop authentic Ethiopian crafts and save your inquiries.</span></span>
+              </label>
+              <label class="type-option">
+                <input type="radio" name="accountType" form="signupForm" value="merchant">
+                <span class="type-card"><strong data-i18n="au_type_artisan">Artisan</strong><span data-i18n="au_type_artisan_desc">Make things by hand in Ethiopia? Sell your products to travelers and shoppers worldwide.</span></span>
+              </label>
+            </div>
+        </div>
+        <div class="auth-main">
+          <p class="auth-error" id="authError"></p>
 
-        <p class="auth-error" id="authError"></p>
+          <form id="signupForm" novalidate>
 
-        <form id="signupForm" novalidate>
-          <div class="account-type" role="radiogroup" aria-label="Account type">
-            <label class="type-option">
-              <input type="radio" name="accountType" value="traveler" checked>
-              <span class="type-card"><strong data-i18n="au_type_traveler">Traveler</strong><span data-i18n="au_type_traveler_desc">Explore tours, shop authentic Ethiopian crafts and save your inquiries.</span></span>
-            </label>
-            <label class="type-option">
-              <input type="radio" name="accountType" value="merchant">
-              <span class="type-card"><strong data-i18n="au_type_artisan">Artisan</strong><span data-i18n="au_type_artisan_desc">Make things by hand in Ethiopia? Sell your products to travelers and shoppers worldwide.</span></span>
-            </label>
-          </div>
-
-          <div class="form-field">
-            <label for="fullName" data-i18n="au_full_name">Full Name</label>
-            <input type="text" id="fullName" required>
-          </div>
-          <div class="form-field">
-            <label for="email" data-i18n="au_email">Email</label>
-            <input type="email" id="email" required>
-          </div>
-          <div class="form-field">
-            <label for="password" data-i18n="au_password">Password</label>
-            <input type="password" id="password" minlength="8" required>
-          </div>
-          <p class="pw-hint" data-i18n="au_pw_hint">At least 8 characters.</p>
-
-          <div class="form-field">
-            <label for="phone" id="phoneLabel">Mobile Phone (optional)</label>
-            <input type="tel" id="phone" maxlength="40" inputmode="tel" autocomplete="tel" placeholder="0911 234 567 or +251 911 234 567" data-i18n-ph="au_phone_ph">
-            <p class="field-hint" id="phoneHint">Optional. Add it if you'd like us to be able to reach you.</p>
-          </div>
-
-          <div id="merchantFields" style="display:none;">
-            <div class="merchant-info" data-i18n="au_merchant_info">After you sign up, our team will review your shop and give you a ✓ Verified badge. Every product you add is also checked by us before it appears in the shop.</div>
             <div class="form-field">
-              <label for="businessName" data-i18n="au_business">Shop / Business Name</label>
-              <input type="text" id="businessName" maxlength="80">
+              <label for="fullName" data-i18n="au_full_name">Full Name</label>
+              <input type="text" id="fullName" required>
             </div>
             <div class="form-field">
-              <label for="location" data-i18n="au_location">Town or Region</label>
-              <input type="text" id="location" maxlength="80" placeholder="e.g. Harar, Lalibela, Addis Ababa" data-i18n-ph="au_location_ph">
+              <label for="email" data-i18n="au_email">Email</label>
+              <input type="email" id="email" required>
             </div>
             <div class="form-field">
-              <label for="bio" data-i18n="au_bio">About your craft (optional)</label>
-              <textarea id="bio" rows="3" maxlength="600" placeholder="What do you make, and how?" data-i18n-ph="au_bio_ph"></textarea>
+              <label for="password" data-i18n="au_password">Password</label>
+              <input type="password" id="password" minlength="8" required>
             </div>
-          </div>
-          <p class="auth-error submit-error" id="submitError" role="alert"></p>
-          <button type="submit" class="btn btn-primary" id="createBtn" data-i18n="au_create_btn">Create Account</button>
-        </form>
+            <p class="pw-hint" data-i18n="au_pw_hint">At least 8 characters.</p>
 
-        <p class="auth-switch"><span data-i18n="au_have_account">Already have an account?</span> <a href="login.html" data-i18n="au_login_link">Log in</a></p>
+            <div class="form-field">
+              <label for="phone" id="phoneLabel">Mobile Phone (optional)</label>
+              <input type="tel" id="phone" maxlength="40" inputmode="tel" autocomplete="tel" placeholder="0911 234 567 or +251 911 234 567" data-i18n-ph="au_phone_ph">
+              <p class="field-hint" id="phoneHint">Optional. Add it if you'd like us to be able to reach you.</p>
+            </div>
+
+            <div id="merchantFields" style="display:none;">
+              <div class="merchant-info" data-i18n="au_merchant_info">After you sign up, our team will review your shop and give you a ✓ Verified badge. Every product you add is also checked by us before it appears in the shop.</div>
+              <div class="form-field">
+                <label for="businessName" data-i18n="au_business">Shop / Business Name</label>
+                <input type="text" id="businessName" maxlength="80">
+              </div>
+              <div class="form-field">
+                <label for="location" data-i18n="au_location">Town or Region</label>
+                <input type="text" id="location" maxlength="80" placeholder="e.g. Harar, Lalibela, Addis Ababa" data-i18n-ph="au_location_ph">
+              </div>
+              <div class="form-field">
+                <label for="bio" data-i18n="au_bio">About your craft (optional)</label>
+                <textarea id="bio" rows="3" maxlength="600" placeholder="What do you make, and how?" data-i18n-ph="au_bio_ph"></textarea>
+              </div>
+            </div>
+            <p class="auth-error submit-error" id="submitError" role="alert"></p>
+            <button type="submit" class="btn btn-primary" id="createBtn" data-i18n="au_create_btn">Create Account</button>
+          </form>
+
+          <p class="auth-switch"><span data-i18n="au_have_account">Already have an account?</span> <a href="login.html" data-i18n="au_login_link">Log in</a></p>
+        </div>
       </div>
     </div>
   </section>
@@ -122,7 +125,7 @@
   </footer>
 
   <script src="api-client.js?v=20261217d"></script>
-  <script src="email-verify.js?v=20261217b"></script>
+  <script src="email-verify.js?v=20261217c"></script>
   <script src="translations.js?v=20261202b"></script>
   <script src="auth-translations.js?v=20261217a"></script>
   <script src="i18n.js?v=20261211b"></script>
@@ -141,7 +144,7 @@
     const errorEl = document.getElementById('authError');
 
     const merchantFields = document.getElementById('merchantFields');
-    const selectedType = () => form.querySelector('input[name="accountType"]:checked').value;
+    const selectedType = () => document.querySelector('input[name="accountType"]:checked').value;
     function syncType() {
       const isMerchant = selectedType() === 'merchant';
       merchantFields.style.display = isMerchant ? '' : 'none';
@@ -153,9 +156,9 @@
     }
     // Called by i18n.js when the visitor picks another language.
     function onPageLanguage() { syncType(); }
-    form.querySelectorAll('input[name="accountType"]').forEach(r => r.addEventListener('change', syncType));
+    document.querySelectorAll('input[name="accountType"]').forEach(r => r.addEventListener('change', syncType));
     if (new URLSearchParams(window.location.search).get('type') === 'merchant') {
-      form.querySelector('input[value="merchant"]').checked = true;
+      document.querySelector('input[value="merchant"]').checked = true;
     }
     syncType();
 

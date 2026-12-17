@@ -2247,3 +2247,38 @@ header.scrolled { box-shadow: 0 6px 24px rgba(0, 0, 0, .22); }
   .auth-card .auth-switch { margin-top: 14px; }
   .auth-card .merchant-info { padding: 10px 12px; font-size: 0.8rem; margin-bottom: 12px; }
 }
+
+/* Sign-up / login on computers — "Option C1": photo on the left behind the title (and the
+   Traveler / Artisan choice), the form on the right. Phones and narrow tablets keep the
+   single compact card. */
+@media (min-width: 900px) {
+  .auth-section:has(.auth-split) { padding: 40px 0 70px; }
+  .auth-split:not(.code-step-on) {
+    max-width: 920px; padding: 0; overflow: hidden;
+    display: grid; grid-template-columns: 400px 1fr;
+  }
+  .auth-split-login:not(.code-step-on) { max-width: 860px; grid-template-columns: 380px 1fr; }
+  .auth-split:not(.code-step-on) .auth-side {
+    padding: 38px 34px;
+    background:
+      linear-gradient(180deg, rgba(10,14,10,.78) 0%, rgba(10,14,10,.30) 55%, rgba(10,14,10,.55) 100%),
+      url(images/hero-addis-small.jpg) center / cover;
+    color: #f3ead7;
+  }
+  .auth-split:not(.code-step-on) .auth-side h1 { text-align: left; color: #fff; margin-bottom: 6px; }
+  .auth-split:not(.code-step-on) .auth-side .auth-sub { text-align: left; color: #e9e1cf; margin-bottom: 20px; }
+  .auth-split:not(.code-step-on) .auth-side .account-type { grid-template-columns: 1fr; gap: 10px; margin-bottom: 0; }
+  .auth-split:not(.code-step-on) .auth-side .type-card {
+    padding: 14px 16px;
+    background: rgba(12,16,12,.72); border-color: rgba(255,255,255,.18);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  }
+  .auth-split:not(.code-step-on) .auth-side .type-card strong { color: #fff; }
+  .auth-split:not(.code-step-on) .auth-side .type-card span { color: #ddd5c2; }
+  .auth-split:not(.code-step-on) .auth-side .type-option input:checked + .type-card { border-color: #d8b24a; background: rgba(40,36,18,.82); }
+  .auth-split:not(.code-step-on) .auth-main { padding: 36px 40px; }
+  .auth-split:not(.code-step-on) .auth-main .form-field { margin-bottom: 14px; }
+  .auth-split:not(.code-step-on) .auth-main .auth-switch { margin-top: 16px; }
+  .auth-split-login:not(.code-step-on) .auth-main { align-self: center; }
+  .auth-split-login:not(.code-step-on) .auth-side { min-height: 380px; }
+}
