@@ -10,6 +10,8 @@ if (process.env.RENDER && !process.env.JWT_SECRET) {
 // Reads the "Authorization: Bearer <token>" header, verifies it, and
 // attaches the decoded user info to req.user. If there's no valid token,
 // it just moves on with req.user left unset (routes decide if that's ok).
+const RENEW_AFTER_S = 24 * 60 * 60; // renew logins older than one day
+
 function attachUser(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
@@ -18,9 +20,15 @@ function attachUser(req, res, next) {
       const decoded = jwt.verify(token, JWT_SECRET);
       // Re-read the account from the database on every request, so a role change,
       // a merchant being verified/rejected, or a deleted account takes effect
-      // immediately instead of waiting for the 7-day token to expire.
+      // immediately instead of waiting for the token to expire.
       const fresh = db.prepare('SELECT id, email, full_name, role, merchant_status FROM users WHERE id = ?').get(decoded.id);
       req.user = fresh || null;
+      // Stay logged in: once a login is more than a day old, hand the browser a fresh one
+      // (good for another year). api-client.js saves it. So people are only logged out
+      // when they press Log Out, or after a whole year without visiting.
+      if (fresh && decoded.iat && Date.now() / 1000 - decoded.iat > RENEW_AFTER_S) {
+        res.setHeader('X-Refreshed-Token', signToken(fresh));
+      }
     } catch (err) {
       // invalid/expired token — treat as logged out rather than erroring
       req.user = null;
@@ -54,7 +62,7 @@ function signToken(user) {
   return jwt.sign(
     { id: user.id, email: user.email, full_name: user.full_name, role: user.role },
     JWT_SECRET,
-    { expiresIn: '7d' }
+    { expiresIn: '365d' }
   );
 }
 
