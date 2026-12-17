@@ -121,7 +121,7 @@
     </div>
   </footer>
 
-  <script src="api-client.js?v=20261209b"></script>
+  <script src="api-client.js?v=20261217b"></script>
   <script src="email-verify.js?v=20261211b"></script>
   <script src="translations.js?v=20261202b"></script>
   <script src="auth-translations.js?v=20261211b"></script>
@@ -243,7 +243,7 @@
         const msg = /failed to fetch|network|load failed/i.test(err.message || '')
           ? t('au_err_network')
           : tServer(err.message);
-        showError(msg);
+        showError(msg, err.code === 'email_unreachable' ? document.getElementById('email') : undefined);
       } finally {
         createBtn.disabled = false;
         createBtn.textContent = t('au_create_btn');

@@ -119,6 +119,54 @@ function payDetailsHtml(s) {
 // the Authorization header automatically when the visitor is logged in.
 // If the body is a FormData (a file upload) the browser sets the headers itself.
 // Throws an Error with a readable message on non-2xx responses.
+// ---- "Invalid email, please check" pop-up ----------------------------------------
+const INVALID_EMAIL_TEXT = {
+  en: { title: 'Invalid email, please check.', body: 'This email address cannot receive mail. Check the part after @ for typos — for example gmail.com, not hmail.com.', ok: 'OK, I\'ll fix it' },
+  es: { title: 'Correo no válido, por favor revísalo.', body: 'Esta dirección no puede recibir correos. Revisa la parte después de la @ por si hay errores, por ejemplo gmail.com y no hmail.com.', ok: 'Vale, lo corrijo' },
+  de: { title: 'Ungültige E-Mail – bitte prüfen.', body: 'An diese Adresse kann keine E-Mail zugestellt werden. Prüfe den Teil nach dem @ auf Tippfehler – zum Beispiel gmail.com statt hmail.com.', ok: 'OK, ich korrigiere es' },
+  ar: { title: 'بريد إلكتروني غير صالح، يرجى التحقق.', body: 'لا يمكن لهذا العنوان استقبال الرسائل. تحقق من الجزء بعد @ بحثًا عن أخطاء إملائية، مثل gmail.com وليس hmail.com.', ok: 'حسنًا، سأصححه' },
+  am: { title: 'ልክ ያልሆነ ኢሜይል፣ እባክዎ ያረጋግጡ።', body: 'ይህ የኢሜይል አድራሻ መልዕክት መቀበል አይችልም። ከ@ በኋላ ያለውን ክፍል የፊደል ስህተት ካለ ያረጋግጡ — ለምሳሌ hmail.com ሳይሆን gmail.com።', ok: 'እሺ፣ አስተካክላለሁ' }
+};
+function invalidEmailText() {
+  let lang = 'en';
+  try { lang = localStorage.getItem('site-language') || 'en'; } catch (e) { /* storage blocked */ }
+  return INVALID_EMAIL_TEXT[lang] || INVALID_EMAIL_TEXT.en;
+}
+function showInvalidEmailPopup() {
+  if (typeof document === 'undefined' || document.getElementById('invalidEmailPopup')) return;
+  const tx = invalidEmailText();
+  const wrap = document.createElement('div');
+  wrap.id = 'invalidEmailPopup';
+  wrap.setAttribute('role', 'alertdialog');
+  wrap.setAttribute('aria-modal', 'true');
+  wrap.setAttribute('aria-labelledby', 'invalidEmailTitle');
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.55);';
+  const box = document.createElement('div');
+  box.style.cssText = 'max-width:380px;width:100%;background:var(--surface,#fff);color:var(--stone,#222);border:1px solid var(--line-strong,#ddd);border-radius:12px;padding:24px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:var(--font-body,sans-serif);';
+  box.innerHTML = '<div style="width:46px;height:46px;margin:0 auto 12px;border-radius:50%;background:var(--clay,#C1573D);color:#fff;font-size:26px;font-weight:700;line-height:46px;">!</div>'
+    + '<h3 id="invalidEmailTitle" style="margin:0 0 8px;font-family:var(--font-display,serif);font-size:1.25rem;"></h3>'
+    + '<p style="margin:0 0 18px;color:var(--stone-dim,#666);line-height:1.5;font-size:.95rem;"></p>'
+    + '<button type="button" class="btn btn-primary" style="min-width:140px;"></button>';
+  box.querySelector('h3').textContent = tx.title;
+  box.querySelector('p').textContent = tx.body;
+  const btn = box.querySelector('button');
+  btn.textContent = tx.ok;
+  wrap.appendChild(box);
+  const close = () => {
+    wrap.remove();
+    document.removeEventListener('keydown', onKey);
+    // Put the cursor back in the email box so it can be fixed right away.
+    const field = document.querySelector('input[type="email"]:not([disabled])');
+    if (field) { field.focus(); try { field.select(); } catch (e) {} }
+  };
+  const onKey = (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(); } };
+  btn.addEventListener('click', close);
+  wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(wrap);
+  btn.focus();
+}
+
 async function apiFetch(path, options = {}) {
   const isForm = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers = { ...(isForm ? {} : { 'Content-Type': 'application/json' }), ...(options.headers || {}) };
@@ -146,6 +194,12 @@ async function apiFetch(path, options = {}) {
     err.status = res.status;
     err.code = data && data.code;
     err.data = data;
+    // The server found that the email's provider doesn't exist or takes no mail (e.g. "hmail.com"):
+    // tell the visitor straight away in a pop-up, in their language.
+    if (err.code === 'email_unreachable') {
+      showInvalidEmailPopup();
+      err.message = invalidEmailText().title + ' ' + invalidEmailText().body;
+    }
     throw err;
   }
   return data;
