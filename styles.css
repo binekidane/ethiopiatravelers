@@ -2194,3 +2194,20 @@ header.scrolled { box-shadow: 0 6px 24px rgba(0, 0, 0, .22); }
   .stat-card .stat-value { font-size: 1.7rem; }
   .stat-card .stat-label { margin-top: 8px; font-size: .7rem; }
 }
+
+/* ---------------------------------------------------------------
+   PHONE: STOP SAFARI FROM ZOOMING IN
+   iPhone Safari zooms the whole page in when someone taps a box whose text is smaller
+   than 16px, and it often stays zoomed, so the page looks broken. Every typing box is
+   at least 16px on phones and tablets, so that never happens.
+   --------------------------------------------------------------- */
+@media (max-width: 1024px), (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  select, textarea, [contenteditable="true"] { font-size: 16px !important; }
+  .phone-form input { font-size: 1.1rem !important; } /* the 6-digit code box stays a bit bigger */
+}
+
+/* The hidden Traveler / Artisan choice buttons on the sign-up page were full width and stuck
+   out past the right edge, making the page wider than the phone. */
+.type-option { position: relative; }
+.type-option input { width: 1px; height: 1px; top: 0; left: 0; }
