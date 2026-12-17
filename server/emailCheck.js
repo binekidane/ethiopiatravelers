@@ -2,7 +2,8 @@
 // "name@hmail.com" (a typo for gmail.com). It asks the internet's address book (DNS)
 // whether the part after the @ exists and accepts email.
 //
-// What it can catch:   a domain that doesn't exist, or one that says "I take no email".
+// What it can catch:   a domain that doesn't exist, has no mail server, or says "I take no email",
+//                      and typos of big providers (gmial.com, gmail.con, yahooo.com).
 // What it can't catch: a wrong name on a real domain (e.g. "wrongname@gmail.com").
 //                      Gmail won't say whether a mailbox exists; the 6-digit sign-up
 //                      code covers that case, because the code never arrives.
@@ -46,13 +47,9 @@ async function domainAcceptsMail(domain) {
     if (err.code === 'ENOTFOUND' || err.code === 'NXDOMAIN') {
       ok = false;                                   // the domain doesn't exist at all
     } else if (err.code === 'ENODATA') {
-      // The domain exists but lists no mail server. Mail can still go to its main address.
-      try {
-        const a = await withTimeout(dns.resolve4(domain).catch(() => dns.resolve6(domain)));
-        ok = Array.isArray(a) && a.length > 0;
-      } catch (e2) {
-        ok = (e2.code === 'ENOTFOUND' || e2.code === 'ENODATA') ? false : null;
-      }
+      // The domain exists (often just a parked web page, like gmol.com) but has no mail server,
+      // so in practice it can't receive email.
+      ok = false;
     } else {
       ok = null;                                    // timeout / server trouble: don't block anyone
     }
@@ -67,13 +64,52 @@ async function emailCanReceive(email) {
   return domainAcceptsMail(String(email).slice(at + 1));
 }
 
+// --- Typos of the big email providers ("gmial.com", "gmail.con", "yahooo.com") ---
+// Some of these typo domains do receive mail (someone bought them), so the check above can't
+// catch them. A domain one or two letters away from a big provider is treated as a typo,
+// and the reply suggests the right one.
+const POPULAR = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com'];
+// Real providers that happen to look like typos of the ones above — never flagged.
+const REAL_LOOKALIKES = new Set(['mail.com', 'email.com', 'ymail.com', 'gmx.com', 'aol.com', 'live.com', 'msn.com',
+  'me.com', 'mac.com', 'zoho.com', 'yandex.com', 'outlook.fr', 'outlook.de', 'outlook.es', 'yahoo.fr', 'yahoo.de',
+  'yahoo.es', 'yahoo.ca', 'hotmail.fr', 'hotmail.de', 'hotmail.es', 'hotmail.it', 'gmail.co.uk', 'icloud.co']);
+
+// Letters to add, remove or change (swapping two neighbours counts as one) to turn a into b.
+function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+// "name@gmial.com" -> "name@gmail.com"; null when the domain doesn't look like a typo.
+function suggestFix(email) {
+  const at = String(email || '').lastIndexOf('@');
+  if (at < 1) return null;
+  const domain = String(email).slice(at + 1).trim().toLowerCase();
+  if (POPULAR.includes(domain) || REAL_LOOKALIKES.has(domain)) return null;
+  let best = null, bestD = 3;
+  for (const p of POPULAR) {
+    const dist = editDistance(domain, p);
+    if (dist < bestD) { best = p; bestD = dist; }
+  }
+  return best ? String(email).slice(0, at + 1) + best : null;
+}
+
 // For routes: sends the "Invalid email" reply and returns true when the address is bad.
 async function rejectUnreachableEmail(res, email) {
-  if ((await emailCanReceive(email)) === false) {
-    res.status(400).json({ error: INVALID_EMAIL_MESSAGE, code: INVALID_EMAIL_CODE });
+  const suggestion = suggestFix(email);
+  if (suggestion || (await emailCanReceive(email)) === false) {
+    res.status(400).json({ error: INVALID_EMAIL_MESSAGE, code: INVALID_EMAIL_CODE, suggestion });
     return true;
   }
   return false;
 }
 
-module.exports = { emailCanReceive, domainAcceptsMail, rejectUnreachableEmail, INVALID_EMAIL_MESSAGE, INVALID_EMAIL_CODE, _setResolver };
+module.exports = { emailCanReceive, domainAcceptsMail, suggestFix, rejectUnreachableEmail, INVALID_EMAIL_MESSAGE, INVALID_EMAIL_CODE, _setResolver };
