@@ -121,18 +121,18 @@ function payDetailsHtml(s) {
 // Throws an Error with a readable message on non-2xx responses.
 // ---- "Invalid email, please check" pop-up ----------------------------------------
 const INVALID_EMAIL_TEXT = {
-  en: { title: 'Invalid email, please check.', body: 'This email address cannot receive mail. Check the part after @ for typos — for example gmail.com, not hmail.com.', ok: 'OK, I\'ll fix it' },
-  es: { title: 'Correo no válido, por favor revísalo.', body: 'Esta dirección no puede recibir correos. Revisa la parte después de la @ por si hay errores, por ejemplo gmail.com y no hmail.com.', ok: 'Vale, lo corrijo' },
-  de: { title: 'Ungültige E-Mail – bitte prüfen.', body: 'An diese Adresse kann keine E-Mail zugestellt werden. Prüfe den Teil nach dem @ auf Tippfehler – zum Beispiel gmail.com statt hmail.com.', ok: 'OK, ich korrigiere es' },
-  ar: { title: 'بريد إلكتروني غير صالح، يرجى التحقق.', body: 'لا يمكن لهذا العنوان استقبال الرسائل. تحقق من الجزء بعد @ بحثًا عن أخطاء إملائية، مثل gmail.com وليس hmail.com.', ok: 'حسنًا، سأصححه' },
-  am: { title: 'ልክ ያልሆነ ኢሜይል፣ እባክዎ ያረጋግጡ።', body: 'ይህ የኢሜይል አድራሻ መልዕክት መቀበል አይችልም። ከ@ በኋላ ያለውን ክፍል የፊደል ስህተት ካለ ያረጋግጡ — ለምሳሌ hmail.com ሳይሆን gmail.com።', ok: 'እሺ፣ አስተካክላለሁ' }
+  en: { title: 'Invalid email, please check.', body: 'This email address cannot receive mail. Check the part after @ for typos — for example gmail.com, not hmail.com.', ok: 'OK, I\'ll fix it', mean: 'Did you mean', use: 'Yes, use this' },
+  es: { title: 'Correo no válido, por favor revísalo.', body: 'Esta dirección no puede recibir correos. Revisa la parte después de la @ por si hay errores, por ejemplo gmail.com y no hmail.com.', ok: 'Vale, lo corrijo', mean: '¿Quisiste decir', use: 'Sí, usar este' },
+  de: { title: 'Ungültige E-Mail – bitte prüfen.', body: 'An diese Adresse kann keine E-Mail zugestellt werden. Prüfe den Teil nach dem @ auf Tippfehler – zum Beispiel gmail.com statt hmail.com.', ok: 'OK, ich korrigiere es', mean: 'Meintest du', use: 'Ja, diese verwenden' },
+  ar: { title: 'بريد إلكتروني غير صالح، يرجى التحقق.', body: 'لا يمكن لهذا العنوان استقبال الرسائل. تحقق من الجزء بعد @ بحثًا عن أخطاء إملائية، مثل gmail.com وليس hmail.com.', ok: 'حسنًا، سأصححه', mean: 'هل تقصد', use: 'نعم، استخدم هذا' },
+  am: { title: 'ልክ ያልሆነ ኢሜይል፣ እባክዎ ያረጋግጡ።', body: 'ይህ የኢሜይል አድራሻ መልዕክት መቀበል አይችልም። ከ@ በኋላ ያለውን ክፍል የፊደል ስህተት ካለ ያረጋግጡ — ለምሳሌ hmail.com ሳይሆን gmail.com።', ok: 'እሺ፣ አስተካክላለሁ', mean: 'ይህን ማለትዎ ነው፦', use: 'አዎ፣ ይህን ተጠቀም' }
 };
 function invalidEmailText() {
   let lang = 'en';
   try { lang = localStorage.getItem('site-language') || 'en'; } catch (e) { /* storage blocked */ }
   return INVALID_EMAIL_TEXT[lang] || INVALID_EMAIL_TEXT.en;
 }
-function showInvalidEmailPopup() {
+function showInvalidEmailPopup(suggestion) {
   if (typeof document === 'undefined' || document.getElementById('invalidEmailPopup')) return;
   const tx = invalidEmailText();
   const wrap = document.createElement('div');
@@ -146,10 +146,17 @@ function showInvalidEmailPopup() {
   box.innerHTML = '<div style="width:46px;height:46px;margin:0 auto 12px;border-radius:50%;background:var(--clay,#C1573D);color:#fff;font-size:26px;font-weight:700;line-height:46px;">!</div>'
     + '<h3 id="invalidEmailTitle" style="margin:0 0 8px;font-family:var(--font-display,serif);font-size:1.25rem;"></h3>'
     + '<p style="margin:0 0 18px;color:var(--stone-dim,#666);line-height:1.5;font-size:.95rem;"></p>'
-    + '<button type="button" class="btn btn-primary" style="min-width:140px;"></button>';
+    + (suggestion ? '<p class="iep-mean" style="margin:0 0 14px;font-size:1rem;"><span></span> <strong style="word-break:break-all;"></strong>?</p>'
+        + '<button type="button" class="btn btn-primary iep-use" style="min-width:140px;margin:0 6px 8px;"></button>' : '')
+    + '<button type="button" class="btn ' + (suggestion ? 'btn-ghost' : 'btn-primary') + ' iep-ok" style="min-width:140px;margin:0 6px;"></button>';
   box.querySelector('h3').textContent = tx.title;
   box.querySelector('p').textContent = tx.body;
-  const btn = box.querySelector('button');
+  if (suggestion) {
+    box.querySelector('.iep-mean span').textContent = tx.mean;
+    box.querySelector('.iep-mean strong').textContent = suggestion;
+    box.querySelector('.iep-use').textContent = tx.use;
+  }
+  const btn = box.querySelector('.iep-ok');
   btn.textContent = tx.ok;
   wrap.appendChild(box);
   const close = () => {
@@ -161,10 +168,18 @@ function showInvalidEmailPopup() {
   };
   const onKey = (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(); } };
   btn.addEventListener('click', close);
+  const use = box.querySelector('.iep-use');
+  if (use) use.addEventListener('click', () => {
+    // Put the corrected address in the email box; the person then presses the button again.
+    const field = document.querySelector('input[type="email"]:not([disabled])');
+    if (field) { field.value = suggestion; field.dispatchEvent(new Event('input', { bubbles: true })); }
+    close();
+    if (field) { try { field.setSelectionRange(field.value.length, field.value.length); } catch (e) {} }
+  });
   wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
   document.addEventListener('keydown', onKey);
   document.body.appendChild(wrap);
-  btn.focus();
+  (use || btn).focus();
 }
 
 async function apiFetch(path, options = {}) {
@@ -201,7 +216,7 @@ async function apiFetch(path, options = {}) {
     // The server found that the email's provider doesn't exist or takes no mail (e.g. "hmail.com"):
     // tell the visitor straight away in a pop-up, in their language.
     if (err.code === 'email_unreachable') {
-      showInvalidEmailPopup();
+      showInvalidEmailPopup(data && data.suggestion);
       err.message = invalidEmailText().title + ' ' + invalidEmailText().body;
     }
     throw err;
