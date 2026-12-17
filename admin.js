@@ -467,10 +467,29 @@ function buildViews() {
       { key: 'joined', label: 'Joined', sort: r => r.id, html: r => fmtDate(r.created_at) },
       // No "Make admin" button: new admins can't be created from the website.
       // Another admin (never yourself) can still have admin access removed.
-      { key: 'actions', label: '', html: r => (r.role === 'merchant') ? '<span class="sub-note">See Merchants tab</span>' : (me && r.id === me.id) ? '' :
-          r.role === 'admin' ? `<div class="admin-row-actions"><button class="admin-edit-btn" data-action="removeAdmin" data-id="${r.id}">Remove admin</button></div>` : '' }
+      // Admins can't be deleted (remove admin access first) and nobody can delete themselves.
+      { key: 'actions', label: '', html: r => (me && r.id === me.id) ? '' :
+          r.role === 'admin' ? `<div class="admin-row-actions"><button class="admin-edit-btn" data-action="removeAdmin" data-id="${r.id}">Remove admin</button></div>`
+          : `<div class="admin-row-actions"><button class="admin-delete-btn" data-action="deleteUser" data-id="${r.id}">Delete</button></div>` }
     ],
     actions: {
+      deleteUser: async (r) => {
+        let p;
+        try { p = await apiFetch(`/admin/users/${r.id}/delete-preview`); } catch (err) { return toast(err.message, 'error'); }
+        const kept = [p.orders && `${p.orders} order${p.orders === 1 ? '' : 's'}`, p.bookings && `${p.bookings} booking${p.bookings === 1 ? '' : 's'}`,
+          p.requests && `${p.requests} trip request${p.requests === 1 ? '' : 's'}`].filter(Boolean);
+        const lines = [`Delete the account of ${r.full_name} (${r.email})?`, '', 'They will be logged out and can no longer log in. This cannot be undone.'];
+        if (p.products) lines.push(`Their ${p.products} product${p.products === 1 ? '' : 's'} will be removed from the shop.`);
+        if (kept.length) lines.push(`Their ${kept.join(', ')} will be kept in your records.`);
+        if (!confirm(lines.join('\n'))) return;
+        try {
+          const res = await apiFetch(`/admin/users/${r.id}`, { method: 'DELETE' });
+          toast(`Account deleted${res.products_removed ? ` (and ${res.products_removed} product${res.products_removed === 1 ? '' : 's'})` : ''}`);
+          refreshUsers(); refreshStats();
+          refreshMerchants();
+          if (res.products_removed) refreshShop();
+        } catch (err) { toast(err.message, 'error'); }
+      },
       removeAdmin: async (r) => {
         if (!confirm(`Remove admin access from ${r.full_name}?`)) return;
         try {
