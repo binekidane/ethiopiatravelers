@@ -261,6 +261,8 @@ function applySiteSettings() {
     if (/^https?:\/\//i.test(url || '')) { el.href = url; el.hidden = false; anySocial = true; } else { el.hidden = true; }
   });
   const ft = document.getElementById('followTitle'); if (ft) ft.hidden = !anySocial;
+  // Footer "Follow Us" row (every page except contact): hidden when no links are set
+  document.querySelectorAll('.footer-follow').forEach(el => { el.hidden = !anySocial; });
 
   const lang = document.documentElement.lang || 'en';
   document.querySelectorAll('[data-setting]').forEach(el => {

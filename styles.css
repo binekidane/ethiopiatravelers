@@ -2282,3 +2282,13 @@ header.scrolled { box-shadow: 0 6px 24px rgba(0, 0, 0, .22); }
   .auth-split-login:not(.code-step-on) .auth-main { align-self: center; }
   .auth-split-login:not(.code-step-on) .auth-side { min-height: 380px; }
 }
+
+/* Footer "Follow Us" row — on every page except contact (links come from Admin → Site Appearance) */
+.footer-follow { display: flex; align-items: center; gap: 14px; }
+.footer-follow[hidden] { display: none !important; }
+.footer-follow-title { font-family: var(--font-display, Georgia, serif); font-weight: 700; font-size: 1.05rem; color: var(--stone); }
+.footer-follow .social-links { margin: 0; gap: 12px; }
+@media (max-width: 600px) {
+  .footer-grid:has(.footer-follow) { flex-direction: column; justify-content: center; text-align: center; gap: 14px; }
+  .footer-follow { justify-content: center; }
+}
