@@ -10,6 +10,7 @@ const { issueEmailCode, checkEmailCode } = require('../emailVerification');
 const features = require('../features');
 const db = require('../db');
 const { signToken, requireAuth } = require('../middleware/auth');
+const { startSession, listSessions, endSession, endOtherSessions } = require('../sessions');
 
 const router = express.Router();
 
@@ -143,7 +144,7 @@ router.post('/verify-email', (req, res) => {
     if (!r.ok) return res.status(400).json({ error: r.error });
   }
   const user = getPublicUser(row.id);
-  res.json({ token: signToken(user), user });
+  res.json({ token: signToken(user, startSession(user.id, req)), user });
 });
 
 // POST /api/auth/resend-email-code  { email }
@@ -183,7 +184,7 @@ router.post('/login', async (req, res) => {
   }
 
   const user = getPublicUser(row.id);
-  res.json({ token: signToken(user), user });
+  res.json({ token: signToken(user, startSession(user.id, req)), user });
 });
 
 // GET /api/auth/me  — used by pages to check "am I still logged in?"
@@ -226,6 +227,28 @@ router.post('/change-password', requireAuth, (req, res) => {
 
   const newHash = bcrypt.hashSync(new_password, 10);
   db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(newHash, user.id);
+  endOtherSessions(user.id, req.sessionId); // every other device must log in with the new password
+  res.json({ success: true });
+});
+
+// --- WHERE YOU'RE LOGGED IN (account page) -----------------------------------
+// GET    /sessions                    the devices this account is logged in on
+// POST   /sessions/logout-others      log out every device except this one
+// DELETE /sessions/:id                log out one device
+// POST   /logout                      log out this device
+router.get('/sessions', requireAuth, (req, res) => {
+  res.json({ sessions: listSessions(req.user.id, req.sessionId) });
+});
+router.post('/sessions/logout-others', requireAuth, (req, res) => {
+  endOtherSessions(req.user.id, req.sessionId);
+  res.json({ success: true });
+});
+router.delete('/sessions/:id', requireAuth, (req, res) => {
+  endSession(req.user.id, String(req.params.id)); // already logged out is fine too
+  res.json({ success: true });
+});
+router.post('/logout', (req, res) => {
+  if (req.user) endSession(req.user.id, req.sessionId);
   res.json({ success: true });
 });
 
@@ -278,6 +301,7 @@ router.post('/reset-password', (req, res) => {
   }
   db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(bcrypt.hashSync(String(new_password), 10), row.user_id);
   db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(row.user_id); // link is single-use
+  endOtherSessions(row.user_id); // log out every device
   res.json({ success: true });
 });
 
