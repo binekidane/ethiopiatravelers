@@ -8,6 +8,7 @@
 require('dotenv').config();
 const bcrypt = require('bcryptjs');
 const db = require('./db');
+const { endOtherSessions } = require('./sessions');
 
 const [email, newPassword, newEmail] = process.argv.slice(2);
 const admins = db.prepare("SELECT id, full_name, email FROM users WHERE role = 'admin'").all();
@@ -26,6 +27,7 @@ if (!target) {
   console.log('No admin with that email. Admins found:', admins.map(a => a.email).join(', ') || 'none'); process.exit(1);
 }
 db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(bcrypt.hashSync(newPassword, 10), target.id);
+endOtherSessions(target.id); // log out every device
 let finalEmail = target.email;
 if (newEmail) {
   const clash = db.prepare('SELECT id FROM users WHERE email = ? AND id != ?').get(newEmail.toLowerCase(), target.id);

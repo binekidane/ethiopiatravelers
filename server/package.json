@@ -12,6 +12,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@ip-location-db/geo-whois-asn-country-mmdb": "^2.3.2026061719",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
@@ -19,6 +20,7 @@
     "express-rate-limit": "^8.7.0",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
+    "mmdb-lib": "^3.0.5",
     "multer": "^2.5.0",
     "nodemailer": "^10.6.1"
   },
