@@ -2292,3 +2292,19 @@ header.scrolled { box-shadow: 0 6px 24px rgba(0, 0, 0, .22); }
   .footer-grid:has(.footer-follow) { flex-direction: column; justify-content: center; text-align: center; gap: 14px; }
   .footer-follow { justify-content: center; }
 }
+
+/* ---- Account page: "Where you're logged in" ---- */
+.sessions { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 28px; }
+.sessions h2 { font-size: 1.25rem; margin-bottom: 6px; }
+.sessions-sub { color: var(--stone-dim); font-size: 0.86rem; margin-bottom: 14px; }
+.session-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.session-icon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--tint); border: 1px solid var(--line-strong); color: var(--stone-dim); }
+.session-icon svg { width: 20px; height: 20px; }
+.session-text { flex: 1; min-width: 0; line-height: 1.4; }
+.session-text strong { display: block; font-weight: 600; font-size: 0.95rem; }
+.session-text span { font-size: 0.82rem; color: var(--stone-dim); }
+.session-text .session-now { color: #2E8B57; font-weight: 600; }
+.session-row .btn-ghost { flex: none; padding: 7px 14px; font-size: 0.82rem; }
+.sessions-all { width: 100%; margin-top: 14px; padding: 12px; color: var(--clay); }
+.sessions .btn-ghost:disabled { opacity: 0.55; cursor: default; }
+.sessions-all[hidden] { display: none; }

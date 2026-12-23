@@ -7,7 +7,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261217h">
+  <link rel="stylesheet" href="styles.css?v=20261223a">
   <script src="theme.js?v=20261202b"></script>
 </head>
 <body>
@@ -74,7 +74,7 @@
         <p class="auth-success" id="merchantPhoneNote" style="display:none;"><a href="merchant.html" data-i18n="ac_merchant_phone">Your phone number is part of your artisan profile — change it in My Shop → Shop Details.</a></p>
 
         <p class="auth-error" id="pwError"></p>
-        <p class="auth-success" id="pwSuccess" data-i18n="ac_pw_updated">Password updated.</p>
+        <p class="auth-success" id="pwSuccess" data-i18n="ac_pw_updated">Password updated. Your other devices were logged out.</p>
 
         <form id="pwForm">
           <div class="form-field">
@@ -88,6 +88,16 @@
           <p style="font-size: 0.8rem; color: var(--stone-dim); margin: -12px 0 20px;" data-i18n="au_pw_hint">At least 8 characters.</p>
           <button type="submit" class="btn btn-primary" data-i18n="ac_update_pw">Update Password</button>
         </form>
+
+        <!-- Filled in by drawSessions() below -->
+        <div class="sessions" id="sessions">
+          <h2 data-i18n="ses_title">Where you're logged in</h2>
+          <p class="sessions-sub" data-i18n="ses_sub">Log out any device you don't recognize. Locations are approximate.</p>
+          <p class="auth-error" id="sesError"></p>
+          <p class="auth-success" id="sesSuccess"></p>
+          <div id="sessionList"></div>
+          <button type="button" class="btn-ghost sessions-all" id="sessionsAll" data-i18n="ses_out_all" hidden>Log out all other devices</button>
+        </div>
       </div>
     </div>
   </section>
@@ -115,11 +125,64 @@
     </div>
   </footer>
 
-  <script src="api-client.js?v=20261217h"></script>
+  <script src="api-client.js?v=20261223a"></script>
   <script src="translations.js?v=20261202b"></script>
-  <script src="auth-translations.js?v=20261217a"></script>
+  <script src="auth-translations.js?v=20261223a"></script>
   <script src="i18n.js?v=20261211b"></script>
   <script>
+    // --- Where you're logged in ---
+    const PHONE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>';
+    const COMPUTER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
+    let sessions = null;
+
+    // Country names and "2 hours ago" come from the browser, in the page's language.
+    function countryName(code) {
+      try { return code ? new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'region' }).of(code) : ''; } catch (e) { return code; }
+    }
+    function timeAgo(ms) {
+      const min = Math.max(1, Math.round((Date.now() - ms) / 60000));
+      const [n, unit] = min < 60 ? [min, 'minute'] : min < 1440 ? [Math.round(min / 60), 'hour'] : [Math.round(min / 1440), 'day'];
+      return new Intl.RelativeTimeFormat(document.documentElement.lang || 'en').format(-n, unit);
+    }
+    function drawSessions() {
+      if (!sessions) return;
+      document.getElementById('sessionList').innerHTML = sessions.map(s => {
+        const name = [s.system, s.browser].filter(Boolean).join(' · ') || t('ses_unknown');
+        const info = [s.current ? `<span class="session-now">${esc(t('ses_this'))}</span>` : '', esc(countryName(s.country)), s.current ? '' : esc(timeAgo(s.last_seen_at))].filter(Boolean).join(' · ');
+        return `<div class="session-row">
+          <div class="session-icon">${s.device === 'computer' ? COMPUTER_ICON : PHONE_ICON}</div>
+          <div class="session-text"><strong>${esc(name)}</strong><span>${info}</span></div>
+          ${s.current ? '' : `<button type="button" class="btn-ghost" data-session="${esc(s.id)}" aria-label="${esc(t('ses_out') + ': ' + name)}">${esc(t('ses_out'))}</button>`}
+        </div>`;
+      }).join('');
+      document.getElementById('sessionsAll').hidden = sessions.length < 2;
+    }
+    function sessionMessage(id, text) {
+      ['sesError', 'sesSuccess'].forEach(x => document.getElementById(x).classList.remove('visible'));
+      if (!id) return;
+      document.getElementById(id).textContent = text;
+      document.getElementById(id).classList.add('visible');
+    }
+    async function loadSessions() {
+      try { sessions = (await apiFetch('/auth/sessions')).sessions; drawSessions(); }
+      catch (err) { sessionMessage('sesError', t('ses_error')); }
+    }
+    async function endSessions(btn, path, method, doneKey) {
+      btn.disabled = true;
+      sessionMessage();
+      try {
+        await apiFetch(path, { method });
+        await loadSessions();
+        sessionMessage('sesSuccess', t(doneKey));
+      } catch (err) { sessionMessage('sesError', tServer(err.message)); }
+      btn.disabled = false;
+    }
+    document.getElementById('sessionList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-session]');
+      if (btn) endSessions(btn, '/auth/sessions/' + encodeURIComponent(btn.dataset.session), 'DELETE', 'ses_done');
+    });
+    document.getElementById('sessionsAll').addEventListener('click', (e) => endSessions(e.currentTarget, '/auth/sessions/logout-others', 'POST', 'ses_done_all'));
+
     if (!Auth.isLoggedIn()) {
       document.getElementById('gateWrap').style.display = 'block';
     } else {
@@ -129,8 +192,10 @@
       window.onPageLanguage = () => {
         document.getElementById('accountSummary').textContent =
           t('ac_logged_in', { name: user.full_name, email: user.email }) + (user.role === 'admin' ? ' · ' + t('ac_admin') : '');
+        drawSessions();
       };
       onPageLanguage();
+      loadSessions();
       if (user.role === 'merchant') {
         document.getElementById('phoneSection').style.display = 'none';
         const note = document.getElementById('merchantPhoneNote');
@@ -174,6 +239,7 @@
         });
         successEl.classList.add('visible');
         document.getElementById('pwForm').reset();
+        loadSessions();
       } catch (err) {
         errorEl.textContent = tServer(err.message);
         errorEl.classList.add('visible');

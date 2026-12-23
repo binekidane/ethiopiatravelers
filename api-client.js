@@ -52,6 +52,14 @@ const Auth = {
     localStorage.setItem('et_user', JSON.stringify(user));
   },
   logout() {
+    // Tell the server too, so this device leaves the "Where you're logged in" list.
+    const token = this.getToken();
+    if (token) {
+      try { fetch(`${API_BASE_URL}/auth/logout`, { method: 'POST', keepalive: true, headers: { Authorization: `Bearer ${token}` } }).catch(() => {}); } catch (e) { /* offline */ }
+    }
+    this.clear();
+  },
+  clear() {
     localStorage.removeItem('et_token');
     localStorage.removeItem('et_user');
   }
@@ -198,6 +206,13 @@ async function apiFetch(path, options = {}) {
   // The server renews long-lived logins now and then; keep the newest one so nobody gets logged out.
   const renewed = res.headers.get('X-Refreshed-Token');
   if (renewed && Auth.getToken()) { try { localStorage.setItem('et_token', renewed); } catch (e) { /* storage blocked */ } }
+
+  // This device was logged out from another one (or its login ran out): forget the login and
+  // show the page as a logged-out visitor. Not while logging in or resetting a password.
+  if (token && res.headers.get('X-Login-Ended') && Auth.getToken() === token) {
+    Auth.clear();
+    if (!/^\/auth\/(login|signup|verify-email|resend-email-code|forgot-password|reset-password)/.test(path)) location.reload();
+  }
 
   let data = null;
   try { data = await res.json(); } catch (e) { /* no body */ }

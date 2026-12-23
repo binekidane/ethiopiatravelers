@@ -362,6 +362,11 @@ opens it pre-filtered):
    anyway. Editing the browser's saved copy of your role does nothing,
    because the server decides.)
 
+### `server/sessions.js`
+Remembers each device an account is logged in on. The account page lists them ("Where you're logged in") and can log
+them out. Changing or resetting a password logs out the other devices. Only the device type, browser, country and
+last-used time are stored, not the IP address.
+
 ### `account.html`
 The simplest dynamic page — one form, one `apiFetch('/auth/change-password', ...)`
 call. Good file to read first if you want to see the full pattern
