@@ -1,6 +1,7 @@
 // middleware/auth.js
 const jwt = require('jsonwebtoken');
 const db = require('../db');
+const { checkSession } = require('../sessions');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
 if (process.env.RENDER && !process.env.JWT_SECRET) {
@@ -16,23 +17,26 @@ function attachUser(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
   if (token) {
-    try {
-      const decoded = jwt.verify(token, JWT_SECRET);
+    let decoded = null;
+    try { decoded = jwt.verify(token, JWT_SECRET); } catch (err) { /* invalid or expired */ }
+    if (decoded) {
       // Re-read the account from the database on every request, so a role change,
       // a merchant being verified/rejected, or a deleted account takes effect
       // immediately instead of waiting for the token to expire.
       const fresh = db.prepare('SELECT id, email, full_name, role, merchant_status FROM users WHERE id = ?').get(decoded.id);
-      req.user = fresh || null;
+      // The device may have been logged out from another one (see sessions.js).
+      const session = fresh ? checkSession(decoded, token, req) : null;
+      req.user = session ? fresh : null;
+      req.sessionId = session ? session.id : null;
       // Stay logged in: once a login is more than a day old, hand the browser a fresh one
       // (good for another year). api-client.js saves it. So people are only logged out
       // when they press Log Out, or after a whole year without visiting.
-      if (fresh && decoded.iat && Date.now() / 1000 - decoded.iat > RENEW_AFTER_S) {
-        res.setHeader('X-Refreshed-Token', signToken(fresh));
+      if (session && (session.isNew || (decoded.iat && Date.now() / 1000 - decoded.iat > RENEW_AFTER_S))) {
+        res.setHeader('X-Refreshed-Token', signToken(fresh, session.id));
       }
-    } catch (err) {
-      // invalid/expired token — treat as logged out rather than erroring
-      req.user = null;
     }
+    // Tell the browser its login no longer works, so api-client.js can clear it.
+    if (!req.user) res.setHeader('X-Login-Ended', '1');
   }
   next();
 }
@@ -58,9 +62,10 @@ function requireMerchant(req, res, next) {
   next();
 }
 
-function signToken(user) {
+// sid = the login_sessions row this login belongs to (see sessions.js)
+function signToken(user, sid) {
   return jwt.sign(
-    { id: user.id, email: user.email, full_name: user.full_name, role: user.role },
+    { id: user.id, email: user.email, full_name: user.full_name, role: user.role, sid },
     JWT_SECRET,
     { expiresIn: '365d' }
   );
